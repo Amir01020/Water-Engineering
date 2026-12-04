@@ -16,7 +16,7 @@
         </button>
       </div>
       <div class="ab-hero__photo">
-        <img src="/images/projects/kashkadarya.jpg" alt="Команда Water Engineering-Pro" />
+        <img src="/images/team/team-office.jpg" alt="Команда Water Engineering-Pro" />
       </div>
     </section>
 

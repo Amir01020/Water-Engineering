@@ -22,7 +22,7 @@
 </template>
 
 <style scoped>
-.nf { min-height: calc(100svh - var(--gap) * 2); margin-top: var(--gap) !important; margin-bottom: var(--gap) !important; display: flex; align-items: center; padding: calc(var(--header-h) + 40px) 0 60px; overflow: hidden; }
+.nf { min-height: 100svh; display: flex; align-items: center; padding: calc(var(--header-h) + 40px) 0 60px; overflow: hidden; }
 .nf__in { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
 .nf__draw { width: 100%; max-width: 1000px; fill: none; stroke: rgba(247,248,250,.8); stroke-width: 1.5; margin-bottom: 16px; }
 .nf__draw .dim { stroke: var(--cyan); stroke-width: 1; }

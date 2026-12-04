@@ -1,130 +1,191 @@
 <template>
   <footer class="site-ftr">
-  <!-- Заявка -->
-  <section class="cta">
-    <div class="container cta__box">
+    <!-- Заявка по макету «08 CTA»: слева предложение обсудить проект, справа фото и карточка вакансий -->
+    <section class="cta dark">
       <div class="cta__l">
-        <h2 class="h2" v-reveal>{{ $t('cta.title') }}</h2>
-        <p class="muted cta__text">{{ $t('cta.text') }}</p>
+        <h2 class="cta__title" v-reveal>{{ $t('cta.title1') }}<br />{{ $t('cta.title2') }}</h2>
+        <p class="cta__text" v-reveal>{{ $t('cta.text') }}</p>
+        <!-- на главной путеводная линия спускается левее кнопки до её низа -->
+        <div class="cta__act">
+          <button class="btn btn--light cta__btn" @click="openLead('Футер')">
+            {{ $t('cta.btn') }}
+            <svg class="arr" viewBox="0 0 18 18"><path d="M1 9h15M10 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+          </button>
+        </div>
       </div>
+
       <div class="cta__r">
-        <a :href="site.phoneHref" class="cta__phone">{{ site.phone }}</a>
-        <button class="btn" @click="openLead('Футер')">
-          {{ $t('cta.btn') }}
-          <svg class="arr" viewBox="0 0 18 18"><path d="M1 9h15M10 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
-        </button>
+        <img class="cta__img" src="/images/cta/plant-dusk.jpg" alt="" loading="lazy" />
+        <div class="job" v-reveal>
+          <div class="job__row">
+            <h3 class="job__title">{{ $t('cta.job.title') }}</h3>
+            <p class="job__text">{{ $t('cta.job.text') }}</p>
+          </div>
+          <div class="job__row job__row--foot">
+            <span class="job__count">{{ openings }}</span>
+            <router-link to="/career" class="job__btn">
+              {{ $t('cta.job.btn') }}
+              <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 9h15M10 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+            </router-link>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <div class="ftr dark">
-    <!-- Штамп чертежа -->
-    <div class="container">
-      <div class="stamp">
-        <div class="stamp__cell stamp__logo">
-          <router-link to="/" aria-label="На главную"><LogoMark variant="full" /></router-link>
-          <p class="muted stamp__note">{{ $t('ftr.note') }}</p>
-        </div>
+    <!-- Подвал по макету «10 Футер» -->
+    <div class="ftr dark">
+      <div class="container ftr__top">
+        <nav class="ftr__nav">
+          <router-link v-for="n in links" :key="n.to" :to="n.to" class="ftr__nav-a">{{ $t(n.key) }}</router-link>
+        </nav>
+        <router-link to="/" class="ftr__logo" aria-label="На главную"><LogoMark /></router-link>
+      </div>
 
-        <div class="stamp__cell">
-          <p class="mono stamp__k">{{ $t('ftr.sections') }}</p>
-          <router-link v-for="n in nav" :key="n.to" :to="n.to" class="stamp__a">{{ $t(n.key) }}</router-link>
-        </div>
+      <div class="ftr__rule" />
 
-        <div class="stamp__cell">
-          <p class="mono stamp__k">{{ $t('ftr.contacts') }}</p>
-          <a :href="site.phoneHref" class="stamp__a stamp__big">{{ site.phone }}</a>
-          <a :href="`mailto:${site.email}`" class="stamp__a">{{ site.email }}</a>
-          <p class="stamp__t muted">{{ $t('ftr.address') }}</p>
-          <div class="stamp__soc">
-            <a v-for="s in site.socials" :key="s.name" :href="s.href" target="_blank" rel="noopener" class="tag">{{ s.name }}</a>
+      <div class="container">
+        <div class="ftr__mid">
+          <div class="ftr__col">
+            <p class="ftr__k">{{ $t('menu.office') }}</p>
+            <p>{{ $t('ftr.street') }}<br />{{ $t('ftr.district') }}</p>
+            <a :href="site.phoneHref" class="ftr__phone">{{ site.phone }}</a>
+            <button class="ftr__u" @click="openLead('Подвал')">{{ $t('ftr.lead') }}</button>
+          </div>
+          <div class="ftr__col">
+            <p class="ftr__k">{{ $t('menu.company') }}</p>
+            <p>{{ site.legalName }}<br />{{ $t('ftr.license') }}</p>
+            <router-link to="/privacy" class="ftr__u">{{ $t('ftr.privacy') }}</router-link>
+            <router-link to="/offer" class="ftr__u">{{ $t('ftr.offer') }}</router-link>
+          </div>
+          <div class="ftr__soc">
+            <a v-for="s in site.socials" :key="s.name" :href="s.href" target="_blank" rel="noopener" class="ftr__u">{{ s.name }}</a>
           </div>
         </div>
 
-        <div class="stamp__cell stamp__legal">
-          <p class="mono stamp__k">{{ $t('ftr.legal') }}</p>
-          <dl>
-            <dt>Юр. наименование</dt><dd>{{ site.legalName }}</dd>
-            <dt>Регистрация</dt><dd>{{ site.registration }}</dd>
-            <dt>Лицензия</dt><dd>{{ site.license }}</dd>
-          </dl>
+        <div class="ftr__bottom">
+          <span>© {{ year }} Water Engineering-Pro. {{ $t('ftr.rights') }}</span>
+          <span class="ftr__dev">{{ $t('ftr.dev') }} <i class="ftr__km" role="img" aria-label="Kelyanmedia" /></span>
         </div>
-
-        <div class="stamp__row mono">
-          <span>© {{ year }} Water Engineering-Pro</span>
-          <router-link to="/privacy">{{ $t('ftr.privacy') }}</router-link>
-          <router-link to="/offer">{{ $t('ftr.offer') }}</router-link>        </div>
       </div>
+
+      <div class="ftr__rule" />
+      <!-- крупная надпись внизу, обрезана краем экрана -->
+      <div class="ftr__word" aria-hidden="true"><span>WATER ENGINEERING</span></div>
     </div>
-  </div>
   </footer>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 import LogoMark from './LogoMark.vue'
 import { nav, site } from '@/data/site'
+import { vacancies } from '@/data/vacancies'
+import { i18n } from '@/i18n'
 import { openLead } from '@/composables/ui'
 
-const route = useRoute()
 const year = new Date().getFullYear()
-const sheet = computed(() => {
-  const i = nav.findIndex((n) => route.path.startsWith(n.to))
-  return String(i + 2).padStart(2, '0')
+// порядок разделов — как в макете
+const order = ['/services', '/about', '/projects', '/blog', '/career', '/contacts']
+const links = order.map((to) => nav.find((n) => n.to === to)).filter(Boolean)
+
+// «4 открытые вакансии» — число берётся из списка вакансий
+const openings = computed(() => {
+  const n = vacancies.length
+  if (i18n.locale === 'en') return `${n} open position${n === 1 ? '' : 's'}`
+  if (i18n.locale === 'uz') return `${n} ta ochiq vakansiya`
+  const m10 = n % 10
+  const m100 = n % 100
+  const word = m10 === 1 && m100 !== 11 ? 'открытая вакансия'
+    : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'открытые вакансии' : 'открытых вакансий'
+  return `${n} ${word}`
 })
 </script>
 
 <style scoped>
-.cta { padding: 0 var(--gap) var(--gap); }
-.cta__box { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap;
-  max-width: none; padding-top: clamp(40px, 5vw, 72px); padding-bottom: clamp(40px, 5vw, 72px);
-  background: var(--surface); border: 1px solid var(--line); }
-.cta__text { margin-top: 14px; font-size: 17px; }
-.cta__r { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
-.cta__phone { font-size: clamp(20px, 1.8vw, 26px); font-weight: 600; letter-spacing: -0.01em; transition: color .3s; }
-.cta__phone:hover { color: var(--cyan); }
-.ftr { color: var(--white); margin: 0 var(--gap) var(--gap); padding-top: 24px; padding-bottom: 24px; overflow: hidden; }
+/* ---------- Заявка ---------- */
+.site-ftr { container-type: inline-size; } /* 100cqw — ширина страницы без полосы прокрутки */
+.cta.dark { background: var(--deep); }
+.cta { display: grid; grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); min-height: clamp(520px, 40vw, 770px); }
+.cta__l {
+  display: flex; flex-direction: column; align-items: flex-start;
+  /* левый край — как у контейнера сайта */
+  padding: clamp(56px, 6.4vw, 124px) clamp(24px, 3vw, 56px) clamp(40px, 2.3vw, 44px) max(var(--gutter), calc((100cqw - var(--maxw)) / 2 + var(--gutter)));
+}
+.cta__title { font-size: clamp(36px, 3.75vw, 72px); font-weight: 500; line-height: 1.08; letter-spacing: -0.03em; }
+.cta__text { margin-top: clamp(24px, 2.6vw, 50px); max-width: 27em; font-size: clamp(15px, 1.05vw, 20px); line-height: 1.6; color: rgba(255, 255, 255, 0.72); }
+.cta__act { margin-top: auto; padding-top: 40px; }
+.cta__btn { height: clamp(48px, 2.9vw, 56px); font-weight: 500; letter-spacing: 0.06em; font-size: clamp(14px, 0.9vw, 17px); }
 
-.stamp {
-  margin-top: 0;
-  display: grid;
-  grid-template-columns: 1.4fr 0.8fr 1.1fr 1.2fr;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 0;
-  overflow: hidden;
+.cta__r { position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 32px clamp(24px, 3.2vw, 62px) clamp(24px, 2.3vw, 44px); }
+.cta__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.job {
+  position: relative; width: min(100%, 720px);
+  background: var(--white); color: var(--deep);
+  border-top: 3px solid var(--blue);
+  padding: clamp(22px, 1.9vw, 36px);
 }
-.stamp__cell { padding: 28px; border-right: 1px solid rgba(247, 248, 250, 0.22); display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
-.stamp__cell:nth-child(4) { border-right: 0; }
-.stamp__k { color: var(--cyan); margin-bottom: 8px; }
-.stamp__note { font-size: 14px; max-width: 300px; margin-top: 18px; }
-.stamp__a { font-size: 15px; transition: color 0.3s; }
-.stamp__a:hover { color: var(--cyan); }
-.stamp__big { font-size: 20px; font-weight: 600; }
-.stamp__t { font-size: 14px; }
-.stamp__soc { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
-.stamp__legal dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 13px; }
-.stamp__legal dt { color: rgba(247, 248, 250, 0.5); }
-.stamp__legal dd { margin: 0; }
-.stamp__row {
-  grid-column: 1 / -1;
-  display: flex; gap: 28px; flex-wrap: wrap; align-items: center;
-  padding: 16px 28px; border-top: 1px solid rgba(247, 248, 250, 0.22);
-  font-size: 13px; color: rgba(247, 248, 250, 0.6);
+.job__row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.job__row--foot { margin-top: clamp(16px, 1.3vw, 24px); padding-top: clamp(16px, 1.3vw, 24px); border-top: 1px solid rgba(19, 33, 61, 0.12); align-items: center; }
+.job__title { font-size: clamp(20px, 1.45vw, 28px); font-weight: 500; line-height: 1.22; letter-spacing: -0.01em; }
+.job__text { font-size: clamp(14px, 0.85vw, 16px); line-height: 1.6; color: #55657a; }
+.job__count { font-size: 14px; color: #7a8698; }
+.job__btn {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  height: clamp(48px, 2.9vw, 56px); padding: 0 24px;
+  background: var(--deep-2); color: var(--white); font-size: clamp(14px, 0.9vw, 17px); font-weight: 500;
+  transition: color 0.4s;
 }
-.stamp__row a:hover { color: var(--cyan); }
-.stamp__sheet { margin-left: auto; }
-.stamp__sheet b { color: var(--cyan); font-weight: 500; }
+.job__btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--cyan); transform: scaleX(0); transform-origin: right; transition: transform 0.5s var(--ease); }
+.job__btn:hover::before { transform: scaleX(1); transform-origin: left; }
+.job__btn:hover { color: var(--deep); }
+.job__btn svg { width: 18px; flex: none; transition: transform 0.4s var(--ease); }
+.job__btn:hover svg { transform: translateX(4px); }
 
-@media (max-width: 1080px) {
-  .stamp { grid-template-columns: 1fr 1fr; }
-  .stamp__cell:nth-child(2) { border-right: 0; }
-  .stamp__cell:nth-child(-n + 2) { border-bottom: 1px solid rgba(247, 248, 250, 0.22); }
+/* ---------- Подвал ---------- */
+.ftr.dark { background: var(--deep); }
+.ftr { color: var(--white); overflow: hidden; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.ftr__top { display: flex; justify-content: space-between; align-items: center; gap: 32px; padding-top: clamp(28px, 2.2vw, 42px); padding-bottom: clamp(28px, 2.2vw, 42px); }
+.ftr__nav { display: flex; flex-wrap: wrap; gap: 10px clamp(18px, 1.5vw, 30px); font-size: clamp(15px, 1.05vw, 20px); }
+.ftr__nav-a { color: #89909e; transition: color 0.3s; }
+.ftr__nav-a:hover, .ftr__nav-a.router-link-active { color: var(--white); }
+.ftr__logo { display: flex; color: var(--white); }
+.ftr__logo :deep(.logo) { width: clamp(84px, 7.3vw, 140px); height: clamp(86px, 7.5vw, 144px); }
+.ftr__rule { height: 1px; background: rgba(255, 255, 255, 0.14); }
+
+.ftr__mid { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr) auto; column-gap: 32px; padding-top: clamp(48px, 4.4vw, 84px); font-size: clamp(15px, 1vw, 19px); line-height: 1.6; color: rgba(255, 255, 255, 0.88); }
+.ftr__col { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.ftr__k { font-weight: 600; color: var(--white); margin-bottom: 14px; }
+.ftr__phone { transition: color 0.3s; }
+.ftr__phone:hover { color: var(--cyan); }
+.ftr__u { position: relative; padding-bottom: 3px; color: var(--white); text-align: left; }
+.ftr__u::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform-origin: left; transition: transform 0.5s var(--ease); }
+.ftr__u:hover { color: var(--cyan); }
+.ftr__u:hover::after { transform: scaleX(0.3); }
+.ftr__soc { display: flex; gap: clamp(20px, 1.7vw, 32px); align-items: flex-start; }
+
+.ftr__bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: clamp(48px, 3.8vw, 72px) 0 clamp(20px, 1.4vw, 26px); font-size: clamp(14px, 1vw, 19px); color: rgba(255, 255, 255, 0.62); }
+.ftr__dev { display: inline-flex; align-items: center; gap: 12px; padding: 8px 12px; background: rgba(255, 255, 255, 0.05); border-radius: 8px; font-size: clamp(13px, 0.9vw, 17px); color: rgba(255, 255, 255, 0.62); }
+.ftr__km { width: 36px; height: 40px; background: rgba(255, 255, 255, 0.75); -webkit-mask: url('/images/brand/kelyanmedia.png') center / contain no-repeat; mask: url('/images/brand/kelyanmedia.png') center / contain no-repeat; }
+
+.ftr__word { overflow: hidden; height: 9.2vw; padding-top: 1.6vw; }
+.ftr__word span { display: block; white-space: nowrap; font-size: 11.2vw; font-weight: 400; line-height: 0.8; letter-spacing: -0.02em; color: rgba(255, 255, 255, 0.12); margin-left: -0.06em; }
+
+/* ---------- Планшет ---------- */
+@media (max-width: 1000px) {
+  .cta { grid-template-columns: 1fr; }
+  .cta__l { padding-right: var(--gutter); }
+  .cta__r { min-height: 460px; padding: 32px var(--gutter); }
+  .ftr__mid { grid-template-columns: 1fr 1fr; row-gap: 36px; }
+  .ftr__soc { grid-column: 1 / -1; }
 }
-@media (max-width: 640px) {
-  .stamp { grid-template-columns: 1fr; }
-  .stamp__cell { border-right: 0; border-bottom: 1px solid rgba(247, 248, 250, 0.22); }
-  .stamp__cell:nth-child(4) { border-bottom: 0; }
-  .stamp__sheet { margin-left: 0; }
+/* ---------- Телефон ---------- */
+@media (max-width: 600px) {
+  .job__row { grid-template-columns: 1fr; gap: 12px; }
+  .job__row--foot { gap: 16px; }
+  .ftr__top { align-items: flex-start; }
+  .ftr__nav { flex-direction: column; gap: 10px; }
+  .ftr__mid { grid-template-columns: 1fr; }
+  .ftr__word { height: 10vw; }
 }
 </style>

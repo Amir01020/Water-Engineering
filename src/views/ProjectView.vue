@@ -95,7 +95,7 @@ const next = computed(() => {
 </script>
 
 <style scoped>
-.pv-hero { position: relative; min-height: 72svh; display: flex; align-items: flex-end; overflow: hidden; padding: calc(var(--header-h) + 60px) 0 48px; margin-top: var(--gap) !important; }
+.pv-hero { position: relative; min-height: 72svh; display: flex; align-items: flex-end; overflow: hidden; padding: calc(var(--header-h) + 60px) 0 48px; }
 .pv-hero__img { position: absolute; inset: 0; }
 .pv-hero__img :deep(.ai) { height: 100%; }
 .pv-hero__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(28,42,52,.35) 0%, rgba(28,42,52,.15) 40%, rgba(28,42,52,.85) 100%); }
@@ -131,7 +131,7 @@ const next = computed(() => {
 
 .pv-gallery { margin-top: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 
-.next { display: block; padding: clamp(48px, 6vw, 88px) 0; margin-bottom: var(--gap) !important; }
+.next { display: block; padding: clamp(48px, 6vw, 88px) 0; }
 .next__in { display: grid; grid-template-columns: 1fr auto; gap: 20px 40px; align-items: end; }
 .next__k { grid-column: 1 / -1; color: var(--cyan); }
 .next__title { max-width: 24ch; font-size: clamp(24px, 2.8vw, 40px); transition: color 0.3s; }

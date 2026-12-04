@@ -37,7 +37,7 @@ const isCareer = computed(() => route.query.type === 'career')
 </script>
 
 <style scoped>
-.ty { min-height: calc(100svh - var(--gap) * 2); margin-top: var(--gap) !important; margin-bottom: var(--gap) !important; display: flex; align-items: center; position: relative; overflow: hidden; padding: calc(var(--header-h) + 40px) 0 60px; }
+.ty { min-height: 100svh; display: flex; align-items: center; position: relative; overflow: hidden; padding: calc(var(--header-h) + 40px) 0 60px; }
 .ty__draw { position: absolute; right: -6vw; top: 50%; transform: translateY(-50%); width: min(58vw, 680px); fill: none; stroke: rgba(247,248,250,.5); stroke-width: 1; }
 .ty__draw .thin { stroke-dasharray: 3 5; }
 .ty__draw .axis { stroke: var(--cyan); opacity: .4; stroke-width: .6; }

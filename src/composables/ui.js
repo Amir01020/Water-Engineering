@@ -12,6 +12,8 @@ export const ui = reactive({
   curtain: false, // показывается «смена листа» при переходе
   curtainLabel: '',
   loaded: false,
+  intro: false, // прелоадер начал уходить — первый экран уже виден
+  heroSeen: false, // видео на главной уже проявлялось в этом визите
 })
 
 export function openLead(source = '') {

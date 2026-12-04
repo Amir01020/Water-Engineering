@@ -1,84 +1,84 @@
 <template>
+  <!-- Шапка по макету «Group 8»: слева бургер (открывает меню направлений) и разделы — «Услуги» ведёт
+       на страницу услуг; по центру логотип, справа язык, телефон и «Связаться». -->
   <header
     class="hdr"
     :class="{
-      'is-light': !isDark && !ui.menuOpen,
+      'is-light': !isDark && !look,
+      'is-solid': solid && !look,
       'is-hidden': hiddenOnScroll && !ui.menuOpen,
+      'is-menu': look,
     }"
   >
-    <div class="hdr__in container">
+    <div class="hdr__in">
+      <nav class="hdr__nav">
+        <button class="hdr__burger-btn" :aria-expanded="ui.menuOpen" :aria-label="ui.menuOpen ? $t('menu.close') : $t('menu.open')" @click="ui.menuOpen = !ui.menuOpen">
+          <span class="hdr__burger" :class="{ 'is-open': ui.menuOpen }"><i /><i /></span>
+          <span class="hdr__menu-label">{{ ui.menuOpen ? $t('menu.close') : $t('menu.open') }}</span>
+        </button>
+        <router-link v-for="n in links" :key="n.to" :to="n.to" class="hdr__a">{{ $t(n.key) }}</router-link>
+      </nav>
+
       <router-link to="/" class="hdr__logo" aria-label="Water Engineering-Pro">
         <LogoMark />
       </router-link>
 
       <div class="hdr__right">
-        <div class="langs" role="group" :aria-label="$t('menu.lang')">
-          <button
-            v-for="l in locales"
-            :key="l.code"
-            class="langs__btn"
-            :class="{ 'is-on': i18n.locale === l.code }"
-            @click="setLocale(l.code)"
-          >{{ l.label }}</button>
+        <div ref="langEl" class="lang" :class="{ 'is-open': langOpen }">
+          <button class="hdr__box lang__cur" :aria-label="$t('menu.lang')" :aria-expanded="langOpen" @click="langOpen = !langOpen">
+            {{ current.label }}
+          </button>
+          <div class="lang__list">
+            <button v-for="l in others" :key="l.code" class="hdr__box lang__opt" @click="pick(l.code)">{{ l.label }}</button>
+          </div>
         </div>
-        <button class="hdr__menu" :aria-expanded="ui.menuOpen" @click="ui.menuOpen = !ui.menuOpen">
-          <span class="hdr__menu-label">{{ ui.menuOpen ? $t('menu.close') : $t('menu.open') }}</span>
-          <span class="hdr__burger" :class="{ 'is-open': ui.menuOpen }"><i /><i /></span>
+        <a :href="site.phoneHref" class="hdr__box hdr__phone">{{ site.phone }}</a>
+        <button class="hdr__cta" @click="openLead('Шапка')">
+          <span>{{ $t('hdr.cta') }}</span>
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 9h15M10 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Меню в формате lpas.com: слева услуги, справа проекты и компания, внизу контакты -->
-  <Transition name="menu">
+  <!-- Меню направлений по макету «Меню · открыто»: слева список услуг, справа фото.
+       Открывается как на Evolution Fitness (без ступенчатых полос): меню поднимается снизу,
+       фото въезжает справа и чуть «садится», пункты поднимаются по очереди. Закрывается — опускается вниз. -->
+  <Transition name="menu" :duration="{ enter: 2100, leave: 1000 }">
     <div v-if="ui.menuOpen" class="menu">
-      <div class="container menu__in">
-        <div class="menu__col menu__col--main">
-          <p class="menu__k" style="--i: 0">{{ $t('menu.services') }}</p>
-          <nav class="menu__big">
-            <router-link
-              v-for="(s, i) in services"
-              :key="s.slug"
-              :to="`/services/${s.slug}`"
-              class="menu__link"
-              :style="{ '--i': i + 1 }"
-            >{{ $t(svcKey[s.slug]) }}</router-link>
-          </nav>
-        </div>
+      <div class="menu__panel">
+        <nav class="menu__list" :aria-label="$t('menu.services')">
+          <router-link
+            v-for="(s, i) in services"
+            :key="s.slug"
+            :to="`/services/${s.slug}`"
+            class="menu__item"
+            :style="{ '--i': i }"
+          >
+            <span class="menu__no">{{ String(i + 1).padStart(2, '0') }}</span>
+            <span class="menu__name">{{ $t(svcKey[s.slug]) }}</span>
+          </router-link>
+        </nav>
 
-        <div class="menu__col menu__col--side">
-          <p class="menu__k" style="--i: 1">{{ $t('menu.explore') }}</p>
-          <router-link to="/projects" class="menu__link menu__link--mid" style="--i: 2">{{ $t('nav.projects') }}</router-link>
+        <!-- на телефоне разделы сайта — здесь, потому что в шапке для них нет места -->
+        <nav class="menu__pages">
+          <router-link v-for="n in nav" :key="n.to" :to="n.to" class="menu__page">{{ $t(n.key) }}</router-link>
+        </nav>
 
-          <p class="menu__k menu__k--gap" style="--i: 3">{{ $t('menu.company') }}</p>
-          <nav class="menu__mid">
-            <router-link
-              v-for="(n, i) in company"
-              :key="n.to"
-              :to="n.to"
-              class="menu__link menu__link--mid"
-              :style="{ '--i': i + 4 }"
-            >{{ $t(n.key) }}</router-link>
-          </nav>
+        <div class="menu__contacts">
+          <a :href="site.phoneHref" class="menu__phone">{{ site.phone }}</a>
+          <p class="menu__addr">{{ $t('ftr.address') }}</p>
         </div>
-
-        <div class="menu__soc">
-          <a v-for="sc in site.socials" :key="sc.name" :href="sc.href" target="_blank" rel="noopener" class="menu__u">{{ sc.name }}</a>
-        </div>
-
-        <div class="menu__office">
-          <p class="menu__city">{{ $t('menu.office') }}</p>
-          <p>{{ $t('ftr.address') }}</p>
-          <a :href="site.phoneHref">{{ site.phone }}</a>
-          <a :href="`mailto:${site.email}`" class="menu__u">{{ $t('menu.email') }}</a>
-        </div>
+      </div>
+      <div class="menu__photo" aria-hidden="true">
+        <img src="/images/menu/aerial.jpg" alt="" />
       </div>
     </div>
   </Transition>
 </template>
 
 <script setup>
-import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import LogoMark from './LogoMark.vue'
 import { nav, site } from '@/data/site'
@@ -88,15 +88,27 @@ import { ui, openLead, lockScroll } from '@/composables/ui'
 
 const route = useRoute()
 const hiddenOnScroll = ref(false)
+const solid = ref(false)
 const isDark = ref(true)
-const company = [{ to: '/', key: 'nav.home' }, ...nav.filter((n) => n.to !== '/projects' && n.to !== '/services')]
+// порядок разделов — как в макете
+const order = ['/services', '/about', '/projects', '/blog', '/career', '/contacts']
+const links = order.map((to) => nav.find((n) => n.to === to)).filter(Boolean)
 const svcKey = {
   psd: 'svc.psd', tender: 'svc.tender', feasibility: 'svc.feasibility', 'detailed-design': 'svc.detailed',
   'hydraulic-modeling': 'svc.hydraulic', esia: 'svc.esia', surveys: 'svc.survey', scada: 'svc.scada', supervision: 'svc.supervision',
 }
-let lastY = 0
 
-// цвет логотипа подстраивается под секцию, которая сейчас под шапкой
+// язык: видна текущая кнопка, остальные — выпадают под ней
+const langOpen = ref(false)
+const langEl = ref(null)
+const current = computed(() => locales.find((l) => l.code === i18n.locale) || locales[0])
+const others = computed(() => locales.filter((l) => l.code !== i18n.locale))
+const pick = (code) => { setLocale(code); langOpen.value = false }
+const onDoc = (e) => { if (langOpen.value && !langEl.value?.contains(e.target)) langOpen.value = false }
+const onKey = (e) => { if (e.key === 'Escape') { ui.menuOpen = false; langOpen.value = false } }
+
+let lastY = 0
+// цвет шапки подстраивается под секцию, которая сейчас под ней
 const detectBg = () => {
   const els = document.elementsFromPoint(40, 40)
   const under = els.find((el) => !el.closest('.hdr, .pre, .curtain'))
@@ -105,105 +117,180 @@ const detectBg = () => {
 const onScroll = () => {
   const y = window.scrollY
   detectBg()
+  solid.value = y > 40
   hiddenOnScroll.value = y > 300 && y > lastY
   lastY = y
 }
-watch(() => ui.menuOpen, (v) => lockScroll(v))
+// шапка перекрашивается под открытое меню, когда оно уже поднялось под неё; при закрытии — сразу
+const look = ref(false)
+let lookT
+watch(() => ui.menuOpen, (v) => {
+  lockScroll(v)
+  langOpen.value = false
+  clearTimeout(lookT)
+  if (v) lookT = setTimeout(() => { look.value = true }, 450)
+  else look.value = false
+})
 onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
+  document.addEventListener('pointerdown', onDoc)
+  window.addEventListener('keydown', onKey)
   setTimeout(detectBg, 50)
 })
 watch(() => route.path, () => setTimeout(detectBg, 1100))
 watch(() => ui.loaded, () => setTimeout(detectBg, 60))
-onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  document.removeEventListener('pointerdown', onDoc)
+  window.removeEventListener('keydown', onKey)
+})
 </script>
 
 <style scoped>
+/* ---------- Шапка ---------- */
 .hdr {
+  --fg: var(--white);
+  --box: rgba(255, 255, 255, 0.45);
+  --cta-bg: var(--white);
+  --cta-fg: var(--deep);
   position: fixed; top: 0; left: 0; right: 0; z-index: 120;
   height: var(--header-h);
-  color: var(--paper);
-  pointer-events: none;
-  transition: transform 0.6s var(--ease), color 0.4s;
+  color: var(--fg);
+  transition: transform 0.6s var(--ease), color 0.4s, background-color 0.4s, box-shadow 0.4s;
 }
-.hdr.is-light { color: var(--navy); }
+.hdr.is-light { --fg: var(--deep); --box: var(--deep-2); --cta-bg: var(--deep-2); --cta-fg: var(--white); }
+/* после прокрутки у шапки появляется подложка, чтобы она не сливалась с текстом страницы */
+.hdr.is-solid { background: rgba(19, 33, 61, 0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.hdr.is-solid.is-light { background: rgba(255, 255, 255, 0.94); box-shadow: 0 1px 0 var(--line); }
 .hdr.is-hidden { transform: translateY(-110%); }
-.hdr__in { height: 100%; display: flex; align-items: center; justify-content: space-between; }
-.hdr__logo, .hdr__menu { pointer-events: auto; }
-.hdr__logo { display: flex; }
 
-/* кнопка «Меню», как на lpas.com */
-.hdr__menu {
-  display: inline-flex; align-items: center; gap: 14px;
-  height: 48px; padding: 0 8px 0 20px;
-  border-radius: 0;
-  background: rgba(23, 43, 53, 0.82);
-  color: var(--paper);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  font-size: 16px; font-weight: 500;
-  transition: background 0.3s;
+/* края шапки совпадают с краями контента страницы */
+.hdr__in { position: relative; height: 100%; max-width: var(--maxw); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--gutter); }
+
+/* слева: «Услуги» с бургером и разделы */
+.hdr__nav { display: flex; align-items: center; gap: clamp(20px, 2.2vw, 38px); font-size: 15px; font-weight: 500; transition: color 0.4s; }
+.hdr__a { position: relative; white-space: nowrap; }
+.hdr__a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 0.45s var(--ease); }
+.hdr__a:hover::after, .hdr__a.router-link-active::after { transform: scaleX(1); transform-origin: left; }
+.hdr__burger-btn { display: inline-flex; align-items: center; gap: 12px; padding: 12px; margin: -12px -2px -12px -12px; font-weight: 500; white-space: nowrap; }
+.hdr__burger { position: relative; width: 22px; height: 14px; flex: none; }
+.hdr__burger i { position: absolute; left: 0; right: 0; height: 1.5px; background: currentColor; transition: transform 0.5s var(--ease), top 0.5s var(--ease); }
+.hdr__burger i:first-child { top: 3px; }
+.hdr__burger i:last-child { top: 10px; }
+.hdr__burger.is-open i:first-child { top: 6.5px; transform: rotate(45deg); }
+.hdr__burger.is-open i:last-child { top: 6.5px; transform: rotate(-45deg); }
+.hdr__menu-label { display: none; }
+
+/* логотип строго по центру */
+.hdr__logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; }
+.hdr__logo :deep(.logo) { width: 52px; height: 53px; }
+
+/* справа: язык, телефон, «Связаться» */
+.hdr__right { display: flex; align-items: center; gap: 12px; }
+.hdr__box {
+  display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 18px;
+  border: 1px solid var(--box); font-size: 15px; font-weight: 500; white-space: nowrap;
+  transition: border-color 0.4s, background 0.3s, color 0.3s;
 }
-.hdr__menu:hover { background: var(--teal); }
-.hdr__burger { position: relative; width: 44px; height: 34px; border-left: 1px solid rgba(247, 248, 250, 0.18); }
-.hdr__burger i { position: absolute; left: 12px; right: 4px; height: 1.5px; background: currentColor; transition: transform 0.5s var(--ease), top 0.5s var(--ease); }
-.hdr__burger i:first-child { top: 13px; }
-.hdr__burger i:last-child { top: 20px; }
-.hdr__burger.is-open i:first-child { top: 16.5px; transform: rotate(45deg); }
-.hdr__burger.is-open i:last-child { top: 16.5px; transform: rotate(-45deg); }
+.hdr__box:hover { background: var(--fg); color: var(--cta-fg); border-color: var(--fg); }
+.hdr.is-light .hdr__box:hover { color: var(--white); }
+.lang { position: relative; }
+.lang__cur { width: 46px; padding: 0; }
+.lang__list { position: absolute; left: 0; top: 100%; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity 0.25s, transform 0.3s var(--ease), visibility 0.3s; }
+.lang.is-open .lang__list { opacity: 1; visibility: visible; transform: none; }
+.lang__opt { width: 46px; padding: 0; margin-top: -1px; background: var(--white); color: var(--deep); border-color: var(--deep-2); }
+.hdr__cta {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; gap: 28px; height: 46px; padding: 0 22px;
+  background: var(--cta-bg); color: var(--cta-fg); font-size: 16px; font-weight: 500; letter-spacing: 0.02em; white-space: nowrap;
+  transition: background 0.4s, color 0.4s;
+}
+.hdr__cta::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--cyan); transform: scaleX(0); transform-origin: right; transition: transform 0.5s var(--ease); }
+.hdr__cta:hover::before { transform: scaleX(1); transform-origin: left; }
+.hdr__cta:hover { color: var(--deep); }
+.hdr__cta svg { width: 15px; transition: transform 0.4s var(--ease); }
+.hdr__cta:hover svg { transform: translateX(4px); }
 
-/* переключатель языков */
-.hdr__right { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
-.langs { display: flex; height: 48px; background: rgba(28, 42, 52, 0.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.langs__btn { padding: 0 12px; font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.5); transition: color 0.3s; }
-.langs__btn:hover, .langs__btn.is-on { color: var(--white); }
-.langs__btn.is-on { box-shadow: inset 0 -2px 0 var(--cyan); }
+/* меню открыто: левая часть шапки лежит на светлой панели, правая — на фото */
+.hdr.is-menu .hdr__nav { color: var(--deep); }
 
-/* полноэкранное меню */
+/* ---------- Меню направлений ---------- */
 .menu {
-  position: fixed; inset: 0; z-index: 110; overflow-y: auto;
-  color: var(--white);
-  background: rgba(28, 42, 52, 0.9);
-  backdrop-filter: blur(28px) saturate(0.8); -webkit-backdrop-filter: blur(28px) saturate(0.8);
+  --edge: max(var(--gutter), calc((100vw - var(--maxw)) / 2 + var(--gutter))); /* левый край контента */
+  --panel: min(calc(var(--edge) + clamp(560px, 42vw, 680px)), calc(50vw - 48px)); /* логотип по центру всегда над фото */
+  position: fixed; inset: 0; z-index: 110; display: grid; grid-template-columns: var(--panel) 1fr;
 }
-.menu__in {
-  min-height: 100%;
-  padding-top: calc(var(--header-h) + 36px); padding-bottom: 40px;
-  display: grid; grid-template-columns: 1.6fr 1fr; grid-template-rows: 1fr auto; column-gap: 40px; row-gap: 56px;
-  position: relative;
+.menu__panel {
+  position: relative; z-index: 1; background: var(--mist); color: var(--deep);
+  display: flex; flex-direction: column; justify-content: center;
+  padding: calc(var(--header-h) + 24px) var(--gutter) 36px var(--edge);
+  overflow-y: auto;
 }
-.menu__in::before { content: ''; position: absolute; left: var(--gutter); right: var(--gutter); top: calc(var(--header-h) + 8px); height: 1px; background: rgba(255, 255, 255, 0.18); }
-.menu__col { display: flex; flex-direction: column; align-items: flex-start; }
-.menu__k { color: rgba(255, 255, 255, 0.45); font-size: 15px; margin-bottom: 18px; }
-.menu__k--gap { margin-top: 56px; }
-.menu__big, .menu__mid { display: flex; flex-direction: column; align-items: flex-start; }
-.menu__link {
-  position: relative;
-  font-size: clamp(28px, 3.5vw, 56px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.14;
+.menu__list { display: flex; flex-direction: column; align-items: flex-start; margin: auto 0; }
+.menu__item {
+  display: flex; align-items: baseline; gap: clamp(14px, 1.3vw, 22px);
+  /* размер — по ширине и по высоте экрана, чтобы все пункты помещались без прокрутки */
+  font-size: clamp(20px, min(2.1vw, 3.9vh), 40px); font-weight: 400; line-height: 1.5; letter-spacing: -0.015em;
   transition: color 0.3s;
 }
-.menu__link--mid { font-size: clamp(24px, 2.4vw, 38px); line-height: 1.3; }
-.menu__link:hover { color: var(--cyan); }
-.menu__link.router-link-exact-active::before { content: ''; position: absolute; left: -18px; top: 50%; width: 6px; height: 6px; background: currentColor; transform: translateY(-50%); }
-.menu__k, .menu__link, .menu__soc, .menu__office {
-  opacity: 0; transform: translateY(24px);
-  animation: menuIn 0.8s var(--ease-out) forwards;
-  animation-delay: calc(0.2s + var(--i, 10) * 0.04s);
+.menu__no { width: 1.6em; flex: none; font-size: 12px; font-weight: 500; letter-spacing: 0.02em; color: #4a6585; transform: translateY(-0.2em); }
+.menu__name { position: relative; }
+.menu__item:hover, .menu__item.router-link-active { color: var(--blue); }
+.menu__pages { display: none; }
+.menu__contacts { display: flex; flex-direction: column; gap: 4px; padding-top: 24px; }
+.menu__phone { font-size: clamp(17px, 1.2vw, 20px); font-weight: 500; transition: color 0.3s; }
+.menu__phone:hover { color: var(--blue); }
+.menu__addr { font-size: 14px; color: #55657a; }
+.menu__photo { position: relative; overflow: hidden; background: var(--deep); }
+.menu__photo img { width: 100%; height: 100%; object-fit: cover; }
+
+/* появление как на Evolution Fitness, но ровным краем, без ступенчатых полос:
+   меню поднимается снизу, фото въезжает справа с задержкой и «садится» из лёгкого увеличения,
+   пункты поднимаются по очереди. Закрытие — меню опускается вниз. */
+.menu { clip-path: inset(0); }
+.menu-enter-from, .menu-leave-to { clip-path: inset(100% 0 0 0); }
+.menu-enter-active { transition: clip-path 1.6s cubic-bezier(0.25, 0.74, 0.22, 0.99); }
+.menu-leave-active { transition: clip-path 1s cubic-bezier(0.65, 0, 0.35, 1); }
+.menu__photo { clip-path: inset(0); }
+.menu-enter-from .menu__photo { clip-path: inset(0 0 0 100%); }
+.menu-enter-active .menu__photo { transition: clip-path 1.8s cubic-bezier(0.25, 0.74, 0.22, 0.99) 0.3s; }
+.menu-enter-from .menu__photo img { transform: scale(1.08); }
+.menu-enter-active .menu__photo img { transition: transform 2.1s var(--ease); }
+.menu-enter-active .menu__item, .menu-enter-active .menu__pages, .menu-enter-active .menu__contacts {
+  animation: menuIn 1.1s var(--ease) both; animation-delay: calc(0.35s + var(--i, 9) * 0.05s);
 }
-@keyframes menuIn { to { opacity: 1; transform: none; } }
-.menu__soc { align-self: end; display: flex; gap: 32px; font-size: 17px; }
-.menu__office { align-self: end; display: flex; flex-direction: column; gap: 6px; font-size: 16px; align-items: flex-start; }
-.menu__city { font-weight: 600; margin-bottom: 10px; }
-.menu__u { border-bottom: 1px solid currentColor; padding-bottom: 2px; transition: color 0.3s; }
-.menu__u:hover { color: var(--cyan); }
-.menu-enter-active, .menu-leave-active { transition: opacity 0.5s var(--ease); }
-.menu-enter-from, .menu-leave-to { opacity: 0; }
-@media (max-width: 860px) {
-  .menu__in { grid-template-columns: 1fr; grid-template-rows: auto; row-gap: 40px; }
-  .menu__k--gap { margin-top: 32px; }
-  .hdr__menu-label { display: none; }
-  .hdr__menu { padding: 0 4px; }
-  .hdr__burger { border-left: 0; }
-  .langs__btn { padding: 0 8px; }
+.menu-enter-active .menu__contacts { animation-delay: 0.8s; }
+@keyframes menuIn { from { opacity: 0; transform: translateY(26px); } }
+@media (prefers-reduced-motion: reduce) {
+  .menu-enter-from, .menu-leave-to, .menu-enter-from .menu__photo { clip-path: inset(0); opacity: 0; }
+  .menu-enter-active, .menu-leave-active { transition: opacity 0.3s; }
+  .menu-enter-active .menu__item, .menu-enter-active .menu__pages, .menu-enter-active .menu__contacts { animation: none; }
+}
+
+/* ---------- Ноутбуки поменьше ---------- */
+@media (max-width: 1360px) {
+  .hdr__nav { gap: 22px; font-size: 14px; }
+  .hdr__phone { display: none; }
+}
+/* ---------- Планшет и телефон: разделы прячутся в меню ---------- */
+@media (max-width: 1100px) {
+  .hdr__a { display: none; }
+  .hdr__menu-label { display: inline; }
+  .menu { grid-template-columns: 1fr; }
+  .menu__photo { display: none; }
+  .menu__list { margin: 0; }
+  .menu__item { font-size: clamp(20px, 3.4vw, 30px); }
+  .menu__pages { display: flex; flex-wrap: wrap; gap: 10px 24px; padding-top: 28px; margin-top: 28px; border-top: 1px solid rgba(19, 33, 61, 0.14); font-size: 16px; font-weight: 500; }
+  .menu__page.router-link-active { color: var(--blue); }
+  .menu__panel { justify-content: flex-start; }
+  /* меню на весь экран светлое — шапка над ним тёмным цветом */
+  .hdr.is-menu { --fg: var(--deep); --box: var(--deep-2); --cta-bg: var(--deep-2); --cta-fg: var(--white); }
+}
+@media (max-width: 600px) {
+  .hdr__cta span { display: none; }
+  .hdr__cta { gap: 0; width: 46px; padding: 0; justify-content: center; }
+  .hdr__right { gap: 8px; }
+  .hdr__logo :deep(.logo) { width: 44px; height: 45px; }
+  .menu__item { font-size: 21px; line-height: 1.55; }
 }
 </style>

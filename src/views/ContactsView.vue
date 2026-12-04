@@ -89,7 +89,7 @@ import { site } from '@/data/site'
 .ct__form { display: flex; flex-direction: column; gap: 20px; padding: clamp(28px, 4vw, 48px); background: var(--surface); border: 1px solid var(--line); border-radius: 0; align-self: start; }
 .ct__title { margin-bottom: 8px; }
 
-.map { position: relative; height: clamp(340px, 40vw, 500px); overflow: hidden; margin-bottom: var(--gap) !important; }
+.map { position: relative; height: clamp(340px, 40vw, 500px); overflow: hidden; }
 .map__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map__svg * { fill: none; vector-effect: non-scaling-stroke; }
 .map__svg .road { stroke: rgba(247,248,250,.45); stroke-width: 1.4; }

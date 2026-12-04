@@ -12,6 +12,11 @@
   --paper: #ffffff;
   --white: #ffffff;
   --surface: #f4f6f7;       /* фон карточек */
+  /* цвета из макетов шапки, меню, заявки и подвала */
+  --deep: #13213d;          /* фон подвала и заявки */
+  --deep-2: #1a2b4c;        /* кнопки в шапке и карточке вакансий */
+  --blue: #1677c7;          /* активный пункт меню, акцентная линия карточки */
+  --mist: #f2fafe;          /* фон панели меню */
 
   --ink: #1c2a34;
   --ink-2: #55646d;
@@ -72,12 +77,12 @@ p { margin: 0; }
   color: var(--white);
 }
 section.dark, section.blueprint-bg, .card-block {
-  margin: 0 var(--gap);
+  margin: 0;
   border-radius: 0;
 }
 .dark .muted { color: rgba(255, 255, 255, 0.64); }
 .muted { color: var(--ink-2); }
-.paper-grid { background: var(--surface); margin: 0 var(--gap); border-radius: 0; }
+.paper-grid { background: var(--surface); margin: 0; border-radius: 0; }
 
 /* карточка */
 .card {

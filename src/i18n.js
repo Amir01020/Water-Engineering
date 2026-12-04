@@ -40,15 +40,15 @@ const dict = {
   'menu.lang': { ru: 'Язык', uz: 'Til', en: 'Language' },
 
   // короткие названия услуг (меню)
-  'svc.psd': { ru: 'Проектная документация', uz: 'Loyiha hujjatlari', en: 'Design documentation' },
-  'svc.tender': { ru: 'Тендерная документация', uz: 'Tender hujjatlari', en: 'Tender documents' },
-  'svc.feasibility': { ru: 'ТЭО', uz: 'TIA (texnik-iqtisodiy asos)', en: 'Feasibility studies' },
-  'svc.detailed': { ru: 'Детальное проектирование', uz: 'Batafsil loyihalash', en: 'Detailed design' },
-  'svc.hydraulic': { ru: 'Гидравлическое моделирование', uz: 'Gidravlik modellashtirish', en: 'Hydraulic modelling' },
-  'svc.esia': { ru: 'Экология и социальные разделы', uz: 'Ekologiya va ijtimoiy bo‘limlar', en: 'Environmental & social' },
-  'svc.survey': { ru: 'Изыскания', uz: 'Qidiruv ishlari', en: 'Surveys' },
-  'svc.scada': { ru: 'Системы SCADA', uz: 'SCADA tizimlari', en: 'SCADA systems' },
-  'svc.supervision': { ru: 'Авторский и технический надзор', uz: 'Mualliflik va texnik nazorat', en: 'Site supervision' },
+  'svc.psd': { ru: 'Проект и смета', uz: 'Loyiha va smeta', en: 'Design and cost estimate' },
+  'svc.tender': { ru: 'Документы для тендера', uz: 'Tender uchun hujjatlar', en: 'Tender documents' },
+  'svc.feasibility': { ru: 'Расчёт окупаемости (ТЭО)', uz: 'Iqtisodiy asoslash (TIA)', en: 'Feasibility study' },
+  'svc.detailed': { ru: 'Рабочие чертежи', uz: 'Ishchi chizmalar', en: 'Working drawings' },
+  'svc.hydraulic': { ru: 'Проверка сети на модели', uz: 'Tarmoqni modelda tekshirish', en: 'Network modelling' },
+  'svc.esia': { ru: 'Экология и жители', uz: 'Ekologiya va aholi', en: 'Environment and people' },
+  'svc.survey': { ru: 'Изыскания на участке', uz: 'Joyda qidiruv ishlari', en: 'Site surveys' },
+  'svc.scada': { ru: 'Автоматизация (SCADA)', uz: 'Avtomatlashtirish (SCADA)', en: 'Automation (SCADA)' },
+  'svc.supervision': { ru: 'Надзор на стройке', uz: 'Qurilishda nazorat', en: 'Construction supervision' },
 
   // главная
   'hero.title1': { ru: 'Инженерия', uz: 'Suv tizimlari', en: 'Water systems' },
@@ -60,9 +60,9 @@ const dict = {
   },
   'home.about': { ru: 'О компании', uz: 'Kompaniya haqida', en: 'About us' },
   'home.about.lead': {
-    ru: 'Water Engineering-Pro проектирует системы водоснабжения, канализации и очистки сточных вод — от изысканий и ТЭО до технического надзора на площадке.',
-    uz: 'Water Engineering-Pro suv ta’minoti, kanalizatsiya va oqova suvlarni tozalash tizimlarini loyihalaydi — qidiruv va TIAdan qurilish nazoratigacha.',
-    en: 'Water Engineering-Pro designs water supply, sewerage and wastewater treatment systems — from surveys and feasibility studies to site supervision.',
+    ru: 'Проектируем водопровод, канализацию и очистные сооружения для городов Узбекистана — и ведём объект от первого замера до запуска.',
+    uz: 'O‘zbekiston shaharlari uchun suv quvuri, kanalizatsiya va tozalash inshootlarini loyihalaymiz — obyektni birinchi o‘lchovdan ishga tushguncha olib boramiz.',
+    en: 'We design water supply, sewerage and treatment plants for the cities of Uzbekistan — and stay with each project from the first survey to start-up.',
   },
   'home.about.more': { ru: 'Подробнее о компании', uz: 'Batafsil', en: 'More about us' },
   'home.services': { ru: 'Наши услуги', uz: 'Xizmatlarimiz', en: 'Our services' },
@@ -83,25 +83,25 @@ const dict = {
 
 
   // главная: новые блоки
-  'h.svc.title1': { ru: 'Полный цикл', uz: 'Muhandislikning', en: 'Full-cycle' },
-  'h.svc.title2': { ru: 'инжиниринга', uz: 'to‘liq sikli', en: 'engineering' },
+  'h.svc.title1': { ru: 'Девять услуг —', uz: 'To‘qqiz xizmat —', en: 'Nine services,' },
+  'h.svc.title2': { ru: 'одна команда.', uz: 'bitta jamoa.', en: 'one team.' },
   'h.svc.text': {
-    ru: 'Девять услуг, одна команда. Ведём объект от изысканий и ТЭО до рабочего проекта, надзора и запуска.',
-    uz: 'To‘qqiz xizmat, bitta jamoa. Obyektni qidiruv va TIAdan ishchi loyiha, nazorat va ishga tushirishgacha olib boramiz.',
-    en: 'Nine services, one team. We take a project from surveys and feasibility to detailed design, supervision and start-up.',
+    ru: 'Изучаем участок, считаем бюджет, делаем проект и следим за стройкой. Не нужно искать отдельного подрядчика на каждый этап.',
+    uz: 'Joyni o‘rganamiz, byudjetni hisoblaymiz, loyiha tayyorlaymiz va qurilishni nazorat qilamiz. Har bir bosqich uchun alohida pudratchi izlash shart emas.',
+    en: 'We survey the site, work out the budget, design the system and supervise construction — no need to hire a separate contractor for each stage.',
   },
   'h.prj.all': { ru: 'Все проекты', uz: 'Barcha loyihalar', en: 'All projects' },
   'h.why.title': { ru: 'Почему выбирают', uz: 'Nega bizni', en: 'Why clients choose' },
   'h.why.accent': { ru: 'нас.', uz: 'tanlashadi.', en: 'us.' },
   'h.why.text': {
-    ru: 'Пять принципов, на которых держится каждый наш проект: от первой схемы до запуска объекта.',
-    uz: 'Har bir loyihamiz tayanadigan besh tamoyil: birinchi sxemadan obyekt ishga tushguncha.',
-    en: 'Five principles behind every project we do — from the first sketch to commissioning.',
+    ru: 'Пять причин, почему с нами проще — от первой схемы до запуска объекта.',
+    uz: 'Biz bilan ishlash nega osonroq: birinchi sxemadan obyekt ishga tushguncha besh sabab.',
+    en: 'Five reasons working with us is easier — from the first sketch to start-up.',
   },
   'h.team.lead': {
-    ru: 'Все компетенции для проекта любой сложности в одной команде, которая отвечает за результат.',
-    uz: 'Har qanday murakkablikdagi loyiha uchun barcha mutaxassislar natijaga javob beradigan bitta jamoada.',
-    en: 'Every skill a project of any complexity needs — in one team that answers for the result.',
+    ru: 'Все нужные специалисты — в одной команде, которая отвечает за результат.',
+    uz: 'Barcha kerakli mutaxassislar — natijaga javob beradigan bitta jamoada.',
+    en: 'Every specialist you need — in one team that answers for the result.',
   },
   'h.team.text': {
     ru: 'Проектировщики, архитектор, эколог, социолог и специалисты по автоматизации работают вместе с первого дня проекта.',
@@ -130,13 +130,28 @@ const dict = {
   'stat.m3': { ru: 'в сутки — мощность очистных', uz: 'sutkada — tozalash quvvati', en: 'per day of treatment capacity' },
 
   // заявка и подвал
-  'cta.title': { ru: 'Обсудим ваш проект?', uz: 'Loyihangizni muhokama qilamizmi?', en: 'Let’s discuss your project' },
+  'hdr.cta': { ru: 'Связаться', uz: 'Bog‘lanish', en: 'Contact' },
+  'cta.title1': { ru: 'Давайте обсудим', uz: 'Keling, loyihangizni', en: 'Let’s discuss' },
+  'cta.title2': { ru: 'ваш проект.', uz: 'muhokama qilamiz.', en: 'your project.' },
   'cta.text': {
-    ru: 'Расскажите о задаче — ответим в течение рабочего дня.',
-    uz: 'Vazifangiz haqida yozing — ish kuni davomida javob beramiz.',
-    en: 'Tell us about the task — we reply within one business day.',
+    ru: 'Расскажите о задаче. Подготовим предложение и сроки по каждому этапу, от изысканий до надзора.',
+    uz: 'Vazifangiz haqida so‘zlab bering. Har bir bosqich bo‘yicha — qidiruv ishlaridan nazoratgacha — taklif va muddatlarni tayyorlaymiz.',
+    en: 'Tell us about the task. We will prepare a proposal and timeline for every stage, from surveys to supervision.',
   },
-  'cta.btn': { ru: 'Оставить заявку', uz: 'Ariza qoldirish', en: 'Send a request' },
+  'cta.btn': { ru: 'Связаться с нами', uz: 'Biz bilan bog‘lanish', en: 'Contact us' },
+  'cta.job.title': { ru: 'Работа в Water Engineering-Pro', uz: 'Water Engineering-Pro’da ish', en: 'Careers at Water Engineering-Pro' },
+  'cta.job.text': {
+    ru: 'Ищем проектировщиков, гидравликов и инженеров надзора. Учим на реальных объектах вместе с наставником.',
+    uz: 'Loyihachilar, gidravliklar va nazorat muhandislarini izlayapmiz. Haqiqiy obyektlarda murabbiy bilan o‘rgatamiz.',
+    en: 'We are looking for design, hydraulic and supervision engineers. You learn on real projects with a mentor.',
+  },
+  'cta.job.btn': { ru: 'Заполнить анкету', uz: 'Anketani to‘ldirish', en: 'Fill in the form' },
+  'ftr.lead': { ru: 'Оставить заявку', uz: 'Ariza qoldirish', en: 'Send a request' },
+  'ftr.street': { ru: 'ул. Кори Ниёзий, 72', uz: 'Qori Niyoziy ko‘chasi, 72', en: '72 Kori Niyoziy St' },
+  'ftr.district': { ru: 'Мирзо-Улугбекский район', uz: 'Mirzo Ulug‘bek tumani', en: 'Mirzo-Ulugbek district' },
+  'ftr.license': { ru: 'Лицензия № 744871', uz: 'Litsenziya № 744871', en: 'Licence No. 744871' },
+  'ftr.rights': { ru: 'Все права защищены.', uz: 'Barcha huquqlar himoyalangan.', en: 'All rights reserved.' },
+  'ftr.dev': { ru: 'Разработано в', uz: 'Ishlab chiqdi', en: 'Made by' },
   'ftr.note': {
     ru: 'Инжиниринговые решения полного цикла в водоснабжении, канализации и очистке сточных вод.',
     uz: 'Suv ta’minoti, kanalizatsiya va oqova suvlarni tozalash bo‘yicha to‘liq muhandislik yechimlari.',

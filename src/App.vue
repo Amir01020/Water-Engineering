@@ -1,5 +1,5 @@
 <template>
-  <Preloader v-if="!ui.loaded" @done="ui.loaded = true" />
+  <Preloader v-if="!ui.loaded" @out="ui.intro = true" @done="ui.loaded = true" />
   <SiteHeader />
 
   <main id="main">

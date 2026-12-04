@@ -1,16 +1,16 @@
 <template>
-  <!-- Чертёж прорисовывается линиями, затем «оживает» в видео с объекта -->
-  <div class="hs" :class="{ 'is-video': showVideo }">
-    <canvas ref="canvas" class="hs__canvas" aria-hidden="true" />
+  <!-- Чертёж виден сразу, затем «оживает» в видео с объекта. Один раз за визит. -->
+  <div class="hs" :class="{ 'is-video': showVideo }" :style="{ '--reveal': `${reveal}ms` }">
+    <canvas v-if="!seen" ref="canvas" class="hs__canvas" aria-hidden="true" />
     <video
       ref="video"
       class="hs__video"
       src="/video/hero.mp4"
       poster="/images/hero/poster.jpg"
       muted
+      loop
       playsinline
       preload="auto"
-      @ended="backToDrawing"
       aria-label="Видео: водозаборные сооружения"
     />
   </div>
@@ -18,144 +18,92 @@
 
 <script setup>
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { ui } from '@/composables/ui'
 
 const props = defineProps({
-  start: { type: Boolean, default: true }, // можно задержать до окончания прелоадера
-  duration: { type: Number, default: 2600 },
+  start: { type: Boolean, default: true }, // отсчёт идёт, когда первый экран стал виден
+  delay: { type: Number, default: 1500 }, // через сколько мс видео начинает проявляться
+  reveal: { type: Number, default: 1000 }, // длительность проявления видео, мс
 })
+const emit = defineEmits(['state', 'revealed'])
 
+// видео уже показывали в этом визите — чертёж больше не показываем
+const seen = ui.heroSeen
 const canvas = ref(null)
 const video = ref(null)
-const showVideo = ref(false)
-const emit = defineEmits(['state', 'drawn'])
+const showVideo = ref(seen)
 watch(showVideo, (v) => emit('state', v ? 'video' : 'drawing'))
 const INK = [28, 42, 52] // #1C2A34
 
-let ctx, img, idx, times, inks, raf, timer, w, h, drawn = false
+const timers = []
+const wait = (ms) => new Promise((r) => timers.push(setTimeout(r, ms)))
 
-async function prepare() {
+// чертёж рисуем сразу целиком: белые линии маски → линии цвета туши
+async function drawSketch() {
   const im = new Image()
   im.src = '/images/hero/sketch-ink.png'
   await im.decode()
-  w = im.naturalWidth
-  h = im.naturalHeight
   const c = canvas.value
-  c.width = w
-  c.height = h
-  ctx = c.getContext('2d', { willReadFrequently: true })
+  if (!c) return
+  c.width = im.naturalWidth
+  c.height = im.naturalHeight
+  const ctx = c.getContext('2d', { willReadFrequently: true })
   ctx.drawImage(im, 0, 0)
-  const src = ctx.getImageData(0, 0, w, h).data
-  ctx.clearRect(0, 0, w, h)
-  img = ctx.createImageData(w, h)
-
-  // для каждого пикселя линии считаем «момент», когда перо до него дойдёт:
-  // от водовода к краям листа, сильные линии раньше тонких, с лёгким шумом
-  const fx = w * 0.42, fy = h * 0.58
-  const maxD = Math.hypot(w, h) * 0.62
-  const list = []
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = y * w + x
-      const v = src[i * 4]
-      if (v < 18) continue
-      const d = Math.min(1, Math.hypot((x - fx) * 0.8, (y - fy) * 1.4) / maxD)
-      const n = (Math.sin(x * 0.021 + y * 0.013) + Math.sin(y * 0.031 - x * 0.007)) * 0.25 + 0.5
-      const t = d * 0.86 + n * 0.08 + (1 - v / 255) * 0.12
-      list.push(i, t, v)
-    }
-  }
-  const n = list.length / 3
-  idx = new Uint32Array(n)
-  times = new Float32Array(n)
-  inks = new Uint8Array(n)
-  for (let k = 0; k < n; k++) {
-    idx[k] = list[k * 3]
-    times[k] = list[k * 3 + 1]
-    inks[k] = list[k * 3 + 2]
-  }
+  const img = ctx.getImageData(0, 0, c.width, c.height)
   const d = img.data
-  for (let k = 0; k < n; k++) {
-    const p = idx[k] * 4
+  for (let p = 0; p < d.length; p += 4) {
+    const v = d[p]
     d[p] = INK[0]; d[p + 1] = INK[1]; d[p + 2] = INK[2]
-  }
-}
-
-function render(t) {
-  const d = img.data
-  for (let k = 0; k < idx.length; k++) {
-    let a = (t - times[k]) * 9
-    a = a < 0 ? 0 : a > 1 ? 1 : a
-    d[idx[k] * 4 + 3] = a * inks[k]
+    d[p + 3] = v < 18 ? 0 : v
   }
   ctx.putImageData(img, 0, 0)
 }
 
-function animate() {
-  cancelAnimationFrame(raf)
-  clearTimeout(timer)
-  drawn = false
-  const t0 = performance.now()
-  const step = (now) => {
-    const p = Math.min(1, (now - t0) / props.duration)
-    const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2
-    render(eased * 1.12 - 0.02)
-    if (p < 1) raf = requestAnimationFrame(step)
-    else {
-      drawn = true
-      emit('drawn') // сначала чертёж, потом текст, потом видео
-      timer = setTimeout(playVideo, 2800)
-    }
-  }
-  raf = requestAnimationFrame(step)
-}
-
+// запускаем видео заранее (оно ещё скрыто), чтобы при проявлении оно уже шло
 function playVideo() {
   const v = video.value
-  if (!v) return
-  v.currentTime = 0
-  v.play().catch(() => {})
+  if (!v) return Promise.resolve()
+  return Promise.resolve(v.play()).catch(() => {})
+}
+
+let started = false
+async function run() {
+  if (started) return
+  started = true
+  const playing = playVideo()
+  await wait(props.delay)
+  // если видео ещё не успело загрузиться — даём ему немного времени, но не ждём бесконечно
+  await Promise.race([playing, wait(2500)])
   showVideo.value = true
-  // когда видео полностью закрыло чертёж — очищаем лист под следующий цикл
-  timer = setTimeout(() => render(-1), 2000)
+  ui.heroSeen = true
+  await wait(props.reveal)
+  emit('revealed') // текст — после того, как видео проявилось
 }
 
-// после ролика — снова чертёж, и цикл повторяется
-function backToDrawing() {
-  showVideo.value = false
-  timer = setTimeout(animate, 900)
-}
+let ready = false
+watch(() => props.start, (v) => { if (v && ready) run() })
 
-let io
 onMounted(async () => {
-  await prepare()
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    render(2)
-    drawn = true
-    emit('drawn')
+  if (seen) {
+    playVideo()
+    emit('revealed')
     return
   }
-  const go = () => {
-    io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { io.disconnect(); animate() }
-    }, { threshold: 0.3 })
-    io.observe(canvas.value)
+  await drawSketch()
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    emit('revealed')
+    return
   }
-  if (props.start) go()
-  else {
-    const stop = setInterval(() => { if (props.start) { clearInterval(stop); go() } }, 100)
-  }
+  ready = true
+  if (props.start) run()
 })
-onBeforeUnmount(() => {
-  cancelAnimationFrame(raf)
-  clearTimeout(timer)
-  io?.disconnect()
-})
+onBeforeUnmount(() => timers.forEach(clearTimeout))
 </script>
 
 <style scoped>
 .hs { position: absolute; inset: 0; overflow: hidden; background: var(--white); }
 .hs__canvas, .hs__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hs__canvas { object-position: 50% 60%; }
-.hs__video { clip-path: inset(0 100% 0 0); transition: clip-path 1.8s var(--ease); }
+.hs__video { clip-path: inset(0 100% 0 0); transition: clip-path var(--reveal) var(--ease); }
 .is-video .hs__video { clip-path: inset(0 0 0 0); }
 </style>

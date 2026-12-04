@@ -13,7 +13,7 @@
 import { onMounted, ref } from 'vue'
 import LogoMark from './LogoMark.vue'
 
-const emit = defineEmits(['done'])
+const emit = defineEmits(['out', 'done'])
 const n = ref(0)
 const out = ref(false)
 
@@ -27,6 +27,7 @@ onMounted(() => {
     if (p < 1) return requestAnimationFrame(tick)
     setTimeout(() => {
       out.value = true
+      emit('out')
       document.documentElement.style.overflow = ''
       setTimeout(() => emit('done'), 1000)
     }, 200)

@@ -1,11 +1,20 @@
 <template>
   <div class="home">
+    <!-- путеводная линия через всю страницу (как на behaveglobal.com) -->
+    <GuideLine :intro="textOn" :hero-dark="heroState === 'video'" />
     <!-- ============ HERO (как harkcap: заголовок внизу экрана, описание ниже — при прокрутке) ============ -->
     <section class="hero" :class="{ 'is-video': heroState === 'video' }">
       <div class="hero__bg">
-        <HeroSketch :start="ui.loaded" @state="onHeroState" @drawn="textOn = true" />
+        <HeroSketch :start="ui.intro || ui.loaded" @state="onHeroState" @revealed="textOn = true" />
         <div class="hero__paper" aria-hidden="true" />
         <div class="hero__shade" aria-hidden="true" />
+      </div>
+      <!-- сетка чертежа по макету: 12 колонок, линия под шапкой и метки «+» по углам; прорисовывается при входе -->
+      <div class="hero__grid" :class="{ 'is-on': ui.intro || ui.loaded }" aria-hidden="true">
+        <i v-for="c in 11" :key="c" class="hero__col" :style="{ '--c': c }" />
+        <i class="hero__row" />
+        <i class="hero__cross hero__cross--tl" /><i class="hero__cross hero__cross--tr" />
+        <i class="hero__cross hero__cross--bl" /><i class="hero__cross hero__cross--br" />
       </div>
       <div class="container hero__inner" :class="{ 'is-on': textOn }">
         <h1 class="hero__title">
@@ -26,6 +35,7 @@
         </div>
       </div>
       <div class="container">
+        <!-- сетка прорисовывается, только когда её коснулась линия, — из точки касания -->
         <ul class="nums">
           <li v-for="(s, i) in stats" :key="s.key" class="nums__item" v-reveal :style="{ transitionDelay: `${i * 90}ms` }">
             <strong class="nums__val"><CountUp :value="s.value" :suffix="$t(s.unit)" /></strong>
@@ -42,7 +52,7 @@
     <HomePartners />
 
     <!-- ============ Блог ============ -->
-    <section class="section">
+    <section class="section home-blog">
       <div class="container">
         <div class="head">
           <div>
@@ -60,6 +70,7 @@
 
 <script setup>
 import HeroSketch from '@/components/HeroSketch.vue'
+import GuideLine from '@/components/home/GuideLine.vue'
 import HomeServices from '@/components/home/HomeServices.vue'
 import HomeProjects from '@/components/home/HomeProjects.vue'
 import HomeWhy from '@/components/home/HomeWhy.vue'
@@ -72,7 +83,7 @@ import { stats } from '@/data/site'
 import { ref, nextTick } from 'vue'
 import { ui } from '@/composables/ui'
 
-const heroState = ref('drawing')
+const heroState = ref(ui.heroSeen ? 'video' : 'drawing')
 const textOn = ref(false)
 const onHeroState = (v) => {
   heroState.value = v
@@ -82,10 +93,15 @@ const onHeroState = (v) => {
 </script>
 
 <style scoped>
+.home { position: relative; }
+
 /* ---------- Hero: фон на весь экран, заголовок внизу слева ---------- */
 .hero { position: relative; height: calc(100svh + 320px); color: var(--navy); transition: color 1.2s var(--ease); }
 .hero.is-video { color: var(--white); }
-.hero__bg { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+/* параллакс: видео закреплено на фоне, страница уезжает поверх него.
+   Фон — fixed, а clip-path секции показывает его только в её границах */
+.hero { clip-path: inset(0); }
+.hero__bg { position: fixed; top: 0; left: 0; width: 100%; height: 100svh; overflow: hidden; }
 .hero__shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.4s var(--ease);
   background: linear-gradient(180deg, rgba(28,42,52,.35) 0%, rgba(28,42,52,0) 28%, rgba(28,42,52,.1) 50%, rgba(28,42,52,.6) 100%); }
 .hero.is-video .hero__shade { opacity: 1; }
@@ -93,6 +109,25 @@ const onHeroState = (v) => {
   background: radial-gradient(ellipse 60% 55% at 0% 100%, rgba(255,255,255,.96) 0%, rgba(255,255,255,.85) 45%, rgba(255,255,255,0) 100%); }
 .hero.is-video .hero__paper { opacity: 0; }
 .hero__inner { position: absolute; inset: 0; left: 0; right: 0; margin: 0 auto; }
+
+/* сетка чертежа: колонки опускаются сверху по очереди, линия под шапкой бежит слева, затем проявляются метки */
+.hero__grid { --lc: rgba(26, 43, 76, 0.07); --mk: rgba(26, 43, 76, 0.55);
+  --edge: max(var(--gutter), calc((100% - var(--maxw)) / 2 + var(--gutter)));
+  position: absolute; inset: 0; pointer-events: none; }
+.hero.is-video .hero__grid { --lc: rgba(255, 255, 255, 0.11); --mk: rgba(255, 255, 255, 0.7); }
+.hero__col, .hero__row { position: absolute; background: var(--lc); transition: transform 1.6s var(--ease), background-color 1.2s; }
+.hero__col { top: 0; bottom: 0; left: calc(var(--c) * 100% / 12); width: 1px; transform: scaleY(0); transform-origin: 50% 0; transition-delay: calc(var(--c) * 0.05s), 0s; }
+.hero__row { left: 0; right: 0; top: var(--header-h); height: 1px; transform: scaleX(0); transform-origin: 0 50%; }
+.hero__grid.is-on .hero__col, .hero__grid.is-on .hero__row { transform: none; }
+.hero__cross { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; opacity: 0; transition: opacity 0.8s 1.2s; }
+.hero__cross::before, .hero__cross::after { content: ''; position: absolute; background: var(--mk); transition: background-color 1.2s; }
+.hero__cross::before { left: 6.5px; top: 0; width: 1px; height: 14px; }
+.hero__cross::after { left: 0; top: 6.5px; width: 14px; height: 1px; }
+.hero__grid.is-on .hero__cross { opacity: 1; }
+.hero__cross--tl, .hero__cross--bl { left: calc(var(--edge) - 14px); }
+.hero__cross--tr, .hero__cross--br { left: calc(100% - var(--edge) + 14px); }
+.hero__cross--tl, .hero__cross--tr { top: calc(var(--header-h) + 28px); }
+.hero__cross--bl, .hero__cross--br { top: calc(100svh - 22px); }
 .hero__title {
   position: absolute; left: var(--gutter); top: calc(100svh - clamp(32px, 4vw, 56px)); transform: translateY(-100%);
   font-size: clamp(48px, 7.4vw, 124px); font-weight: 400; line-height: 0.96; letter-spacing: -0.045em;
@@ -109,9 +144,20 @@ const onHeroState = (v) => {
 .is-on .hero__text { opacity: 1; }
 
 /* ---------- Цифры: крупно, без карточек ---------- */
-.nums { list-style: none; margin: clamp(48px, 5vw, 80px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line-strong); }
-.nums__item { display: flex; flex-direction: column; gap: 14px; padding: 28px 24px 8px; border-left: 1px solid var(--line); }
-.nums__item:first-child { border-left: 0; padding-left: 0; }
+.nums { position: relative; list-style: none; margin: clamp(48px, 5vw, 80px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nums__item { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 28px 24px 8px; }
+.nums__item:first-child { padding-left: 0; }
+/* линии сетки. Пока линия не коснулась (.ln-wait), их нет; после касания (.is-drawn) верхняя расходится
+   из точки касания (--ox), разделители опускаются, когда до них дошла верхняя (--d) */
+.nums::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line-strong);
+  transform-origin: var(--ox, 50%) 50%; transition: transform 1.1s var(--ease); }
+.nums.ln-wait::before { transform: scaleX(0); }
+.nums.ln-wait.is-drawn::before { transform: scaleX(1); }
+.nums__item::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--line);
+  transform-origin: 50% 0; transition: transform 0.7s var(--ease); }
+.nums.ln-wait .nums__item::before { transform: scaleY(0); }
+.nums.ln-wait.is-drawn .nums__item::before { transform: scaleY(1); transition-delay: var(--d, 0s); }
+.nums__item:first-child::before { display: none; }
 .nums__val { font-size: clamp(30px, 2.8vw, 46px); font-weight: 300; letter-spacing: -0.05em; line-height: 1; white-space: nowrap; }
 .nums__label { font-size: 15px; color: var(--ink-2); max-width: 22ch; }
 
@@ -160,7 +206,8 @@ const onHeroState = (v) => {
   .svc, .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .nums__item:nth-child(3) { border-left: 0; padding-left: 0; }
+  .nums__item:nth-child(3) { padding-left: 0; }
+  .nums__item:nth-child(3)::before { display: none; }
   .nums__item:nth-child(n + 3) { border-top: 1px solid var(--line); }
 }
 @media (max-width: 760px) {
