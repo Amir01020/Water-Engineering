@@ -59,7 +59,7 @@ const keep = () => {} // раскрытой остаётся последняя 
 
 <style scoped>
 .hs-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; flex-wrap: wrap; margin-bottom: clamp(32px, 4vw, 56px); }
-.hs-title { font-size: clamp(40px, 5vw, 80px); font-weight: 400; letter-spacing: -0.04em; line-height: 1; }
+.hs-title { font-size: var(--h-size); font-weight: 400; letter-spacing: -0.03em; line-height: 1; }
 .hs-lead { max-width: 36ch; color: var(--ink-2); font-size: 16px; line-height: 1.6; }
 
 .acc { display: flex; gap: 10px; height: clamp(440px, 37vw, 620px); }

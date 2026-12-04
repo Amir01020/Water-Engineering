@@ -2,9 +2,7 @@
   <!-- Почему выбирают нас: пять карточек в ряд из шести мест. Под каждой карточкой спрятано её фото.
        У активной карточки фото выезжает из-под неё вправо, а карточки справа отъезжают на место дальше.
        Пока не наводили — активна последняя (фото в конце ряда); после наведения активной остаётся та,
-       на которой курсор был последним. По краю открытого фото идёт синий отрезок путеводной линии
-       (по макету «Главная.svg»): он прорисовывается сверху вниз по мере прокрутки и переезжает вместе с фото,
-       а линии сетки расходятся из точки, где он начался. -->
+       на которой курсор был последним. Линии сетки прорисовываются, когда секция дошла до 75% экрана. -->
   <section class="hw section">
     <div class="container">
       <div class="hw-head">
@@ -18,7 +16,6 @@
         :class="{ 'is-drawn': p > 0 }"
         :style="{ '--n': advantages.length + 1, '--ox': `${((active + 1) / (advantages.length + 1)) * 100}%` }"
       >
-        <span class="hw-guide" :style="{ '--edge': active + 1, '--p': p }" aria-hidden="true" />
         <div
           v-for="(a, i) in advantages"
           :key="`photo-${i}`"
@@ -84,8 +81,10 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+/* своя плоскость: фото следующей секции (команда) раскрывается поверх неё */
+.hw { position: relative; z-index: 1; }
 .hw-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; flex-wrap: wrap; margin-bottom: clamp(40px, 5vw, 72px); }
-.hw-title { font-size: clamp(40px, 5vw, 80px); font-weight: 400; letter-spacing: -0.04em; line-height: 1; }
+.hw-title { font-size: var(--h-size); font-weight: 400; letter-spacing: -0.03em; line-height: 1; }
 .hw-title span { color: var(--cyan); }
 .hw-lead { max-width: 34ch; color: var(--ink-2); font-size: 16px; line-height: 1.6; }
 
@@ -104,9 +103,6 @@ onBeforeUnmount(() => {
   transform: translateX(calc(var(--slot) * 100%));
   transition: transform 0.9s var(--ease);
 }
-/* синий отрезок по левому краю открытого фото: растёт сверху вниз с прокруткой, переезжает вместе с фото */
-.hw-guide { position: absolute; top: 0; bottom: 0; left: calc(var(--edge) * 100% / var(--n)); z-index: 5; width: 2px; margin-left: -1px;
-  background: var(--blue); pointer-events: none; transform: scaleY(var(--p)); transform-origin: 50% 0; transition: left 0.9s var(--ease); }
 /* фото лежит под своей карточкой; у активной выезжает из-под неё на место вправо */
 .hw-photo { z-index: 1; overflow: hidden; }
 .hw-photo img { width: 100%; height: 100%; object-fit: cover; }
@@ -135,7 +131,7 @@ onBeforeUnmount(() => {
   .hw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; overflow: visible; }
   .hw-cell, .hw-photo { position: relative; width: auto; transform: none; transition: none; }
   .hw-cell { min-height: 240px; border-top: 1px solid var(--line); padding-left: 22px; border-left: 1px solid var(--line); }
-  .hw-cell::before, .hw-guide { display: none; }
+  .hw-cell::before { display: none; }
   .hw-cell:nth-child(2n + 1 of .hw-cell) { border-left: 0; padding-left: 4px; }
   /* все фото в одной ячейке сверху, видно фото активной карточки */
   .hw-photo { grid-column: 1 / -1; grid-row: 1; aspect-ratio: 16 / 9; opacity: 0; transition: opacity 0.6s; }

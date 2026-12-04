@@ -1,7 +1,7 @@
 <template>
   <div class="home">
     <!-- путеводная линия через всю страницу (как на behaveglobal.com) -->
-    <GuideLine :intro="textOn" :hero-dark="heroState === 'video'" />
+    <GuideLine :build="homeGuide" anchor=".nums" :intro="textOn" :hero-dark="heroState === 'video'" />
     <!-- ============ HERO (как harkcap: заголовок внизу экрана, описание ниже — при прокрутке) ============ -->
     <section class="hero" :class="{ 'is-video': heroState === 'video' }">
       <div class="hero__bg">
@@ -21,6 +21,9 @@
           <span class="split-line"><span>{{ $t('hero.title1') }}</span></span>
           <span class="split-line"><span>{{ $t('hero.title2') }}</span></span>
         </h1>
+      </div>
+      <!-- описание стоит по сетке первого экрана: сразу правее 7-й линии колонок, чтобы линия не резала текст -->
+      <div class="hero__aside" :class="{ 'is-on': textOn }">
         <p class="hero__text">{{ $t('hero.text') }}</p>
       </div>
     </section>
@@ -49,7 +52,7 @@
     <HomeProjects />
     <HomeWhy />
     <HomeTeam />
-    <HomePartners />
+    <PartnersSection />
 
     <!-- ============ Блог ============ -->
     <section class="section home-blog">
@@ -70,12 +73,13 @@
 
 <script setup>
 import HeroSketch from '@/components/HeroSketch.vue'
-import GuideLine from '@/components/home/GuideLine.vue'
+import GuideLine from '@/components/GuideLine.vue'
+import { homeGuide } from '@/components/home/homeGuide'
 import HomeServices from '@/components/home/HomeServices.vue'
 import HomeProjects from '@/components/home/HomeProjects.vue'
 import HomeWhy from '@/components/home/HomeWhy.vue'
 import HomeTeam from '@/components/home/HomeTeam.vue'
-import HomePartners from '@/components/home/HomePartners.vue'
+import PartnersSection from '@/components/PartnersSection.vue'
 import CountUp from '@/components/CountUp.vue'
 import PostCard from '@/components/PostCard.vue'
 import { posts } from '@/data/blog'
@@ -109,11 +113,13 @@ const onHeroState = (v) => {
   background: radial-gradient(ellipse 60% 55% at 0% 100%, rgba(255,255,255,.96) 0%, rgba(255,255,255,.85) 45%, rgba(255,255,255,0) 100%); }
 .hero.is-video .hero__paper { opacity: 0; }
 .hero__inner { position: absolute; inset: 0; left: 0; right: 0; margin: 0 auto; }
+.hero__aside { position: absolute; inset: 0; pointer-events: none; }
+.hero__aside .hero__text { pointer-events: auto; }
 
 /* сетка чертежа: колонки опускаются сверху по очереди, линия под шапкой бежит слева, затем проявляются метки */
 .hero__grid { --lc: rgba(26, 43, 76, 0.07); --mk: rgba(26, 43, 76, 0.55);
   --edge: max(var(--gutter), calc((100% - var(--maxw)) / 2 + var(--gutter)));
-  position: absolute; inset: 0; pointer-events: none; }
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .hero.is-video .hero__grid { --lc: rgba(255, 255, 255, 0.11); --mk: rgba(255, 255, 255, 0.7); }
 .hero__col, .hero__row { position: absolute; background: var(--lc); transition: transform 1.6s var(--ease), background-color 1.2s; }
 .hero__col { top: 0; bottom: 0; left: calc(var(--c) * 100% / 12); width: 1px; transform: scaleY(0); transform-origin: 50% 0; transition-delay: calc(var(--c) * 0.05s), 0s; }
@@ -130,12 +136,12 @@ const onHeroState = (v) => {
 .hero__cross--bl, .hero__cross--br { top: calc(100svh - 22px); }
 .hero__title {
   position: absolute; left: var(--gutter); top: calc(100svh - clamp(32px, 4vw, 56px)); transform: translateY(-100%);
-  font-size: clamp(48px, 7.4vw, 124px); font-weight: 400; line-height: 0.96; letter-spacing: -0.045em;
+  font-size: clamp(36px, 4.6vw, 60px); font-weight: 400; line-height: 1.05; letter-spacing: -0.03em; /* 60px на десктопе */
 }
 .hero__title .split-line > span { transform: translateY(105%); transition: transform 1.1s var(--ease-out); }
 .hero__title .split-line:nth-child(2) > span { transition-delay: 0.12s; }
 .hero__text {
-  position: absolute; left: 58%; top: calc(100svh + 90px); max-width: 34ch;
+  position: absolute; left: calc(700% / 12 + clamp(20px, 2vw, 32px)); top: calc(100svh + 90px); max-width: 34ch;
   font-size: clamp(16px, 1.25vw, 20px); line-height: 1.5;
   opacity: 0; transition: opacity 0.9s var(--ease) 0.5s;
 }

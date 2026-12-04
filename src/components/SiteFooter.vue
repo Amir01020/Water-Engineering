@@ -64,7 +64,17 @@
 
         <div class="ftr__bottom">
           <span>© {{ year }} Water Engineering-Pro. {{ $t('ftr.rights') }}</span>
-          <span class="ftr__dev">{{ $t('ftr.dev') }} <i class="ftr__km" role="img" aria-label="Kelyanmedia" /></span>
+          <!-- как на profuborka.uz: при наведении текст и логотип уезжают вверх, снизу — «С любовью» и сердце -->
+          <div class="ftr__dev" role="group" tabindex="0" :aria-label="`${$t('ftr.dev')} Kelyan Media`">
+            <span class="ftr__dev-text">
+              <span>{{ $t('ftr.dev') }}</span>
+              <span aria-hidden="true">{{ $t('ftr.love') }}</span>
+            </span>
+            <span class="ftr__dev-icon" aria-hidden="true">
+              <i class="ftr__km" />
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35 10.55 20.03C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A6 6 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54Z" /></svg>
+            </span>
+          </div>
         </div>
       </div>
 
@@ -111,7 +121,7 @@ const openings = computed(() => {
   /* левый край — как у контейнера сайта */
   padding: clamp(56px, 6.4vw, 124px) clamp(24px, 3vw, 56px) clamp(40px, 2.3vw, 44px) max(var(--gutter), calc((100cqw - var(--maxw)) / 2 + var(--gutter)));
 }
-.cta__title { font-size: clamp(36px, 3.75vw, 72px); font-weight: 500; line-height: 1.08; letter-spacing: -0.03em; }
+.cta__title { font-size: var(--h-size); font-weight: 500; line-height: 1.08; letter-spacing: -0.03em; }
 .cta__text { margin-top: clamp(24px, 2.6vw, 50px); max-width: 27em; font-size: clamp(15px, 1.05vw, 20px); line-height: 1.6; color: rgba(255, 255, 255, 0.72); }
 .cta__act { margin-top: auto; padding-top: 40px; }
 .cta__btn { height: clamp(48px, 2.9vw, 56px); font-weight: 500; letter-spacing: 0.06em; font-size: clamp(14px, 0.9vw, 17px); }
@@ -165,8 +175,21 @@ const openings = computed(() => {
 .ftr__soc { display: flex; gap: clamp(20px, 1.7vw, 32px); align-items: flex-start; }
 
 .ftr__bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: clamp(48px, 3.8vw, 72px) 0 clamp(20px, 1.4vw, 26px); font-size: clamp(14px, 1vw, 19px); color: rgba(255, 255, 255, 0.62); }
-.ftr__dev { display: inline-flex; align-items: center; gap: 12px; padding: 8px 12px; background: rgba(255, 255, 255, 0.05); border-radius: 8px; font-size: clamp(13px, 0.9vw, 17px); color: rgba(255, 255, 255, 0.62); }
-.ftr__km { width: 36px; height: 40px; background: rgba(255, 255, 255, 0.75); -webkit-mask: url('/images/brand/kelyanmedia.png') center / contain no-repeat; mask: url('/images/brand/kelyanmedia.png') center / contain no-repeat; }
+/* «Разработано в» — размеры и анимация как на profuborka.uz */
+.ftr__dev { display: flex; align-items: center; gap: 12px; border-radius: 8px; font-size: 17px; letter-spacing: -0.02em; color: rgba(255, 255, 255, 0.55); cursor: default; outline: none; }
+.ftr__dev:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
+.ftr__dev-text, .ftr__dev-icon { display: grid; overflow: hidden; }
+.ftr__dev-text { height: 1.2em; line-height: 1.2; }
+.ftr__dev-icon { width: 36px; height: 36px; }
+.ftr__dev-text > *, .ftr__dev-icon > * { grid-area: 1 / 1; transition: transform 0.2s ease-out; }
+.ftr__km { width: 31px; height: 34px; place-self: center; background: rgba(255, 255, 255, 0.6); -webkit-mask: url('/images/brand/kelyanmedia.png') center / contain no-repeat; mask: url('/images/brand/kelyanmedia.png') center / contain no-repeat; }
+.ftr__dev-icon svg { width: 28px; height: 28px; place-self: center; color: #ff9db6; transform: translateY(150%); }
+.ftr__dev-text > :last-child { transform: translateY(100%); }
+.ftr__dev:is(:hover, :focus, :active) .ftr__dev-text > :first-child { transform: translateY(-100%); }
+.ftr__dev:is(:hover, :focus, :active) .ftr__km { transform: translateY(-120%); }
+.ftr__dev:is(:hover, :focus, :active) .ftr__dev-text > :last-child,
+.ftr__dev:is(:hover, :focus, :active) .ftr__dev-icon svg { transform: none; }
+@media (prefers-reduced-motion: reduce) { .ftr__dev-text > *, .ftr__dev-icon > * { transition: none; } }
 
 .ftr__word { overflow: hidden; height: 9.2vw; padding-top: 1.6vw; }
 .ftr__word span { display: block; white-space: nowrap; font-size: 11.2vw; font-weight: 400; line-height: 0.8; letter-spacing: -0.02em; color: rgba(255, 255, 255, 0.12); margin-left: -0.06em; }

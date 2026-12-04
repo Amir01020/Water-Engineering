@@ -74,7 +74,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 <style scoped>
 .post-hero { padding: calc(var(--header-h) + clamp(50px, 7vw, 110px)) 0 clamp(40px, 5vw, 70px); }
 .post-hero__in { display: flex; flex-direction: column; gap: 28px; }
-.post-hero__title { font-size: clamp(30px, 3.8vw, 54px); max-width: 22ch; }
+.post-hero__title { font-size: var(--h-size); max-width: 22ch; }
 .post-hero__meta { display: flex; gap: 20px; color: var(--ink-3); font-size: 12px; }
 .progress { position: fixed; left: 0; right: 0; top: 0; height: 2px; background: var(--cyan); transform-origin: left; z-index: 101; }
 .post-body { display: grid; grid-template-columns: 200px 1fr; gap: clamp(32px, 6vw, 110px); }

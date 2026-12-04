@@ -27,7 +27,9 @@ export function closeLead() {
 let lenis = null
 export function initLenis() {
   if (lenis || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return lenis
-  lenis = new Lenis({ duration: 1.15, smoothWheel: true })
+  // плавный, неторопливый скролл: меньше пикселей за один шаг колеса/тачпада и дольше «докатывается»
+  // (lerp — доля пути за кадр: чем меньше, тем мягче; при заданном lerp duration на колесо не влияет)
+  lenis = new Lenis({ lerp: 0.07, wheelMultiplier: 0.7, touchMultiplier: 1, smoothWheel: true, duration: 1.4 })
   lenis.on('scroll', ScrollTrigger.update)
   gsap.ticker.add((t) => lenis.raf(t * 1000))
   gsap.ticker.lagSmoothing(0)

@@ -103,7 +103,7 @@ const next = computed(() => {
 .pv-hero__grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .pv-hero__grid line { stroke: rgba(0,199,212,.35); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 12 6; }
 .pv-hero__in { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 28px; }
-.pv-hero__title { font-size: clamp(30px, 3.6vw, 52px); max-width: 24ch; }
+.pv-hero__title { font-size: var(--h-size); max-width: 24ch; }
 .pv-hero__meta { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; color: rgba(247,248,250,.7); }
 
 .facts { padding-top: var(--gap); }

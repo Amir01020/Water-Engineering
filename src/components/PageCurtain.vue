@@ -20,7 +20,7 @@ import { ui } from '@/composables/ui'
 .curtain.is-on { clip-path: inset(0 0 0 0); pointer-events: auto; }
 .curtain:not(.is-on) { clip-path: inset(0 0 100% 0); }
 .curtain__label {
-  font-size: clamp(32px, 5vw, 64px); font-weight: 500; letter-spacing: -0.03em;
+  font-size: var(--h-size); font-weight: 500; letter-spacing: -0.03em;
   opacity: 0; transform: translateY(16px);
   transition: opacity 0.4s ease 0.25s, transform 0.6s var(--ease-out) 0.25s;
 }

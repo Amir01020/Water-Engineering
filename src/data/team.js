@@ -11,12 +11,15 @@ export const team = [
   { name: 'Хуршиддин Кочкаров', role: 'ГИП / инженер сетей канализации', photo: '/images/team/kh-kochkarov.jpg', group: 'lead' },
 ]
 
+// порядок и монохромные логотипы — как в макете «07 Партнеры»
 export const partners = [
-  { name: 'Всемирный банк', logo: '/images/partners/worldbank.png' },
-  { name: 'Азиатский банк развития', logo: '/images/partners/adb.png' },
-  { name: 'AFD — Французское агентство развития', logo: '/images/partners/afd.png' },
-  { name: 'O‘zsuvta’minot', logo: '/images/partners/uzsuvtaminot.png' },
-  { name: 'Egis', logo: '/images/partners/egis.png' },
-  { name: 'Posch & Partners', logo: '/images/partners/posch.png' },
-  { name: 'Arm Texas Trading', logo: '/images/partners/texas.png' },
+  { name: 'Всемирный банк', logo: '/images/partners/mono/worldbank.png' },
+  { name: 'AFD — Французское агентство развития', logo: '/images/partners/mono/afd.png' },
+  { name: 'Азиатский банк развития', logo: '/images/partners/mono/adb.png' },
+  { name: 'O‘zsuvta’minot', logo: '/images/partners/mono/uzsuvtaminot.png' },
+  // TODO: в макете есть SUEZ, на прежнем сайте его не было — уточнить у клиента
+  { name: 'SUEZ', logo: '/images/partners/mono/suez.png' },
+  { name: 'Egis', logo: '/images/partners/mono/egis.png' },
+  { name: 'Posch & Partners', logo: '/images/partners/mono/posch.png' },
+  { name: 'AIM Texas Trading', logo: '/images/partners/mono/texas.png' },
 ]

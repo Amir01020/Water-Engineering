@@ -17,22 +17,11 @@
         <input id="lf-email" v-model.trim="form.email" type="email" placeholder=" " autocomplete="email" />
         <label for="lf-email">E-mail</label>
       </div>
+      <MultiSelect v-if="!compact" id="lf-topics" v-model="form.topics" :options="topics" label="Что нужно" class="lf__full" />
       <div v-if="!compact" class="field lf__full">
-        <textarea id="lf-msg" v-model.trim="form.message" placeholder=" " rows="3" />
+        <textarea id="lf-msg" v-model.trim="form.message" placeholder=" " rows="2" />
         <label for="lf-msg">Опишите задачу или объект</label>
       </div>
-    </div>
-
-    <div v-if="!compact" class="lf__chips">
-      <p class="mono lf__chips-k">Что нужно</p>
-      <button
-        v-for="s in topics"
-        :key="s"
-        type="button"
-        class="tag lf__chip"
-        :class="{ 'is-on': form.topics.includes(s) }"
-        @click="toggle(s)"
-      >{{ s }}</button>
     </div>
 
     <label class="check lf__agree">
@@ -53,6 +42,7 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { submitLead, closeLead } from '@/composables/ui'
+import MultiSelect from './MultiSelect.vue'
 
 const props = defineProps({
   source: { type: String, default: 'Сайт' },
@@ -67,11 +57,6 @@ const topics = ['ТЭО', 'ПСД', 'Детальный проект', 'Гидр
 const form = reactive({ name: '', phone: '+998 ', company: '', email: '', message: '', topics: [], agree: true })
 const sending = ref(false)
 const error = ref('')
-
-const toggle = (s) => {
-  const i = form.topics.indexOf(s)
-  i === -1 ? form.topics.push(s) : form.topics.splice(i, 1)
-}
 
 const maskPhone = () => {
   let d = form.phone.replace(/\D/g, '')
@@ -103,10 +88,6 @@ async function send() {
 .lf { display: flex; flex-direction: column; gap: 28px; align-items: flex-start; width: 100%; }
 .lf__grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; }
 .lf__full { grid-column: 1 / -1; }
-.lf__chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.lf__chips-k { width: 100%; opacity: 0.6; margin-bottom: 4px; }
-.lf__chip { cursor: pointer; transition: background 0.3s, color 0.3s, border-color 0.3s; }
-.lf__chip.is-on { background: var(--cyan); border-color: var(--cyan); color: var(--navy); }
 .lf__err { color: #d9534f; font-size: 14px; }
 .lf__agree { opacity: 0.8; }
 @media (max-width: 640px) { .lf__grid { grid-template-columns: 1fr; } }

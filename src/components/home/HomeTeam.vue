@@ -1,6 +1,6 @@
 <template>
-  <!-- Команда: как «вход в фото» на evolution-fitness — секция закрепляется,
-       кадр из небольшого окна раскрывается на весь экран, затем пауза и текст -->
+  <!-- Команда: как «вход в фото» на evolution-fitness — кадр раскрывается из небольшого окна на весь экран
+       сразу, как секция показалась, и наезжает на предыдущую секцию; затем короткая пауза и текст -->
   <section ref="root" class="ht" :class="{ 'is-static': still }">
     <div class="ht-pin">
       <div ref="stage" class="ht-stage">
@@ -44,25 +44,28 @@ const update = () => {
   const W = st.clientWidth
   const H = st.clientHeight
   const top = el.getBoundingClientRect().top
-  const run = el.querySelector('.ht-pin').offsetHeight - H // сколько экран остаётся закреплённым
 
-  // старт — когда кадр поднялся к середине экрана; к 70% закреплённого участка он на весь экран,
-  // остаток — пауза, чтобы фото успели рассмотреть
-  const z = still ? 1 : easeInOut(clamp((vh * 0.55 - top) / (vh * 0.55 + run * 0.7), 0, 1))
+  // раскрытие начинается сразу, как секция показалась снизу, и заканчивается,
+  // когда она почти дошла до верха экрана; дальше — короткая пауза на закреплённом кадре
+  const z = still ? 1 : easeInOut(clamp((vh - top) / (vh * 0.85), 0, 1))
 
   const mobile = W < 760
   const w0 = mobile ? W - 32 : Math.min(W * 0.5, 900)
   const h0 = w0 / RATIO
   // на телефоне кадр раскрывается на всю ширину, но не вытягивается в узкую вертикаль
-  const w1 = W
   const h1 = mobile ? Math.min(H, W * 1.15) : H
-  const w = w0 + (w1 - w0) * z
+  const w = w0 + (W - w0) * z
   const h = h0 + (h1 - h0) * z
+  // по вертикали кадр поднимается вместе с секцией к центру экрана и, раскрываясь,
+  // выходит за её верх — наезжает на предыдущую секцию
+  const start = top + h0 / 2
+  const cy = start + (H / 2 - start) * z
+  const stageTop = Math.max(top, 0) // сцена прилипает к верху экрана
   frame.value = {
     width: `${w.toFixed(1)}px`,
     height: `${h.toFixed(1)}px`,
     left: `${((W - w) / 2).toFixed(1)}px`,
-    top: `${((H - h) / 2).toFixed(1)}px`,
+    top: `${(cy - h / 2 - stageTop).toFixed(1)}px`,
   }
   shade.value = clamp((z - 0.6) / 0.4, 0, 1)
 }
@@ -82,10 +85,11 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.ht { position: relative; }
+/* выше предыдущей секции: раскрывающийся кадр ложится поверх неё */
+.ht { position: relative; z-index: 2; }
 /* высокая обёртка: пока её прокручиваем, сцена стоит на месте */
-.ht-pin { height: 260svh; }
-.ht-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.ht-pin { height: 170svh; }
+.ht-stage { position: sticky; top: 0; height: 100svh; }
 .ht-frame { position: absolute; overflow: hidden; background: var(--surface); will-change: width, height, left, top; }
 .ht-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; } /* в кадре все — от голов до ботинок */
 /* лёгкое затемнение у краёв, когда фото на весь экран — под шапку */

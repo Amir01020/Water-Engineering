@@ -38,6 +38,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted } from 'vue'
 import { projects } from '@/data/projects'
+import { slideOf, slideOff } from './projectsSlide'
 
 const pick = (slug) => projects.find((p) => p.slug === slug)
 // порядок и раскладка — как в макете
@@ -47,20 +48,13 @@ const rows = [
 ]
 
 const rowEls = []
-const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 
-// маленькие проекты съезжают вниз, пока ряд поднимается от 65% до 15% высоты экрана
+// маленькие проекты съезжают вниз (формула — в projectsSlide.js, по ней же идёт путеводная линия)
 const update = () => {
-  const vh = window.innerHeight
-  const off = still || window.innerWidth < 760
   rowEls.forEach((row) => {
     if (!row) return
     const smalls = row.querySelector('.hp-smalls')
-    if (off) { smalls.style.transform = ''; return }
-    const max = row.querySelector('.pt--big .pt__media').offsetHeight - smalls.querySelector('.pt__media').offsetHeight
-    const p = clamp((vh * 0.65 - row.getBoundingClientRect().top) / (vh * 0.5), 0, 1)
-    smalls.style.transform = `translate3d(0, ${(p * max).toFixed(1)}px, 0)`
+    smalls.style.transform = slideOff() ? '' : `translate3d(0, ${slideOf(row).toFixed(1)}px, 0)`
   })
 }
 
@@ -85,7 +79,7 @@ onBeforeUnmount(() => {
   transform-origin: var(--ox, 50%) 50%; transition: transform 1.1s var(--ease); }
 .hp-head.ln-wait::after { transform: scaleX(0); }
 .hp-head.ln-wait.is-drawn::after { transform: scaleX(1); }
-.hp-title { font-size: clamp(40px, 5vw, 80px); font-weight: 400; letter-spacing: -0.04em; line-height: 1; }
+.hp-title { font-size: var(--h-size); font-weight: 400; letter-spacing: -0.03em; line-height: 1; }
 .hp-all { white-space: nowrap; display: inline-flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; }
 .hp-all svg { width: 16px; transition: transform 0.4s var(--ease); }
 .hp-all:hover svg { transform: translateX(4px); }
