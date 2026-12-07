@@ -30,7 +30,7 @@ const emit = defineEmits(['state', 'revealed'])
 
 // видео уже показывали в этом визите — чертёж больше не показываем
 const seen = ui.heroSeen
-const SKETCH = '/images/hero/sketch.webp'
+const SKETCH = '/images/hero/sketch-v2.webp'
 const sketch = ref(null)
 const video = ref(null)
 const showVideo = ref(seen)

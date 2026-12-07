@@ -18,10 +18,8 @@ export const site = {
   hours: 'Пн–Пт, 9:00–18:00',
   mapUrl: 'https://yandex.uz/maps/?text=%D0%A2%D0%B0%D1%88%D0%BA%D0%B5%D0%BD%D1%82%2C%20%D1%83%D0%BB.%20%D0%9A%D0%BE%D1%80%D0%B8%20%D0%9D%D0%B8%D1%91%D0%B7%D0%B8%D0%B9%2C%2072',
   coords: '41.3245° N · 69.2870° E',
-  // TODO: уточнить у клиента ссылки на Instagram и Telegram
+  // на текущем сайте компании есть только LinkedIn; Instagram и Telegram добавить, когда клиент пришлёт ссылки
   socials: [
-    { name: 'Instagram', href: 'https://www.instagram.com/' },
-    { name: 'Telegram', href: 'https://t.me/' },
     { name: 'LinkedIn', href: 'https://www.linkedin.com/company/water-engineering-pro-ltd' },
   ],
 }
@@ -36,11 +34,11 @@ export const nav = [
 ]
 
 export const advantages = [
-  { no: 'Первое', title: 'Всё в одних руках', text: 'Изыскания, проект и надзор — один договор и одна команда, которая за всё отвечает.', photo: '/images/projects/yangiyer-supervision.jpg' },
-  { no: 'Второе', title: 'Всё проверено расчётом', text: 'Каждое решение проверяем расчётом и моделью ещё до начала стройки.', photo: '/images/projects/nukus.jpg' },
-  { no: 'Третье', title: 'Без лишних затрат', text: 'Не закладываем лишнего: экономим и на стройке, и на содержании объекта.', photo: '/images/projects/afd-masterplan.jpg' },
-  { no: 'Четвёртое', title: 'Контроль на стройке', text: 'Следим на объекте, чтобы построили точно по проекту.', photo: '/images/projects/bayaut.jpg' },
-  { no: 'Пятое', title: 'Международные стандарты', text: 'Работаем по правилам Всемирного банка, АБР, AFD и FIDIC — проект пройдёт проверку банка.', photo: '/images/projects/syrdarya.jpg' },
+  { no: 'Первое', title: 'Всё в одних руках', text: 'Изыскания, проект и надзор — один договор и одна команда, которая за всё отвечает.', photo: '/images/why/1-team.jpg' },
+  { no: 'Второе', title: 'Всё проверено расчётом', text: 'Каждое решение проверяем расчётом и моделью ещё до начала стройки.', photo: '/images/why/2-calc.jpg' },
+  { no: 'Третье', title: 'Без лишних затрат', text: 'Не закладываем лишнего: экономим и на стройке, и на содержании объекта.', photo: '/images/why/3-pipes.jpg' },
+  { no: 'Четвёртое', title: 'Контроль на стройке', text: 'Следим на объекте, чтобы построили точно по проекту.', photo: '/images/why/4-site.jpg' },
+  { no: 'Пятое', title: 'Международные стандарты', text: 'Работаем по правилам Всемирного банка, АБР, AFD и FIDIC — проект пройдёт проверку банка.', photo: '/images/why/5-plant.jpg' },
 ]
 
 export const process = [

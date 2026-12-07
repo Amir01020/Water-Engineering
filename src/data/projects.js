@@ -88,7 +88,7 @@ export const projects = [
     title: 'Концептуальный проект очистных сооружений в Кашкадарьинской и Навоийской областях',
     region: 'Кашкадарьинская и Навоийская области',
     funder: 'Консультационные услуги',
-    status: 'done',
+    status: 'progress',
     categories: ['Очистные сооружения', 'Канализация'],
     image: '/images/projects/kashkadarya.jpg',
     facts: [
@@ -178,7 +178,7 @@ export const projects = [
     title: 'Рабочий проект канализационной системы города Баяут',
     region: 'Сырдарьинская область',
     funder: 'Всемирный банк',
-    status: 'progress',
+    status: 'done',
     categories: ['Канализация', 'Очистные сооружения'],
     image: '/images/projects/bayaut.jpg',
     facts: [
@@ -211,7 +211,7 @@ export const projects = [
     title: 'Строительство и реконструкция канализационных сетей Ургенча, Хивы, Питнака и Гурлена',
     region: 'Хорезмская область',
     funder: 'Французское агентство развития (AFD)',
-    status: 'progress',
+    status: 'done',
     categories: ['Канализация'],
     image: '/images/projects/khorezm.jpg',
     facts: [

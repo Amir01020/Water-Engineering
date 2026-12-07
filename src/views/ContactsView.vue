@@ -53,15 +53,14 @@
           </h2>
           <p class="con-req__lead" v-reveal>Заполните форму, и инженер свяжется с вами, чтобы обсудить объект и формат работы: один этап или весь цикл.</p>
 
-          <p class="con-label con-next__k">Что будет после заявки</p>
-          <ol class="con-next" v-reveal="'next'">
-            <li v-for="(s, i) in next" :key="s" :style="{ '--i': i }">
-              <span>{{ pad(i + 1) }}</span>{{ s }}
-            </li>
-          </ol>
+          <!-- кнопка слева внизу, как в макете; отправляет форму справа -->
+          <button class="con-send" type="submit" form="con-form" :disabled="sending">
+            {{ sending ? 'Отправляем…' : 'Отправить заявку' }}
+            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 9h15M10 3l6 6-6 6" /></svg>
+          </button>
         </div>
 
-        <form class="con-form" novalidate @submit.prevent="send">
+        <form id="con-form" class="con-form" novalidate @submit.prevent="send">
           <div class="con-grp" role="group" aria-labelledby="cg-0">
             <p id="cg-0" class="con-label">Контактные данные</p>
             <div class="con-grp__fields">
@@ -125,10 +124,6 @@
                 <span>Согласен на обработку <router-link to="/privacy" target="_blank">персональных данных</router-link></span>
               </label>
               <p v-if="error" class="con-err" role="alert">{{ error }}</p>
-              <button class="con-send" type="submit" :disabled="sending">
-                {{ sending ? 'Отправляем…' : 'Отправить заявку' }}
-                <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 9h15M10 3l6 6-6 6" /></svg>
-              </button>
             </div>
           </div>
         </form>
@@ -144,7 +139,6 @@ import { site } from '@/data/site'
 import { submitLead } from '@/composables/ui'
 
 const router = useRouter()
-const pad = (n) => String(n).padStart(2, '0')
 
 // ---------- строки под телефоном ----------
 const linkedin = site.socials.find((s) => s.name === 'LinkedIn')
@@ -154,8 +148,6 @@ const rows = [
   { k: 'Часы работы', v: site.hours },
   linkedin && { k: 'LinkedIn', v: linkedin.href.replace(/\/+$/, '').split('/').pop(), href: linkedin.href },
 ].filter(Boolean)
-
-const next = ['Ответим в течение рабочего дня', 'Уточним задачу и исходные данные', 'Подготовим предложение по этапам']
 
 // ---------- заявка ----------
 const dirs = ['Водоснабжение', 'Канализация', 'Очистные', 'Изыскания', 'ТЭО', 'Надзор']
@@ -205,18 +197,18 @@ async function send() {
 
 /* ---------- Первый экран ---------- */
 .con-top.dark { position: relative; background: var(--deep); overflow: hidden; }
-.con-top__in { display: grid; grid-template-columns: 1fr 1fr; min-height: clamp(640px, 56.25vw, 1080px); }
-.con-info { display: flex; flex-direction: column; padding: calc(var(--header-h) + clamp(56px, 7vw, 135px)) clamp(24px, 5.5vw, 105px) clamp(48px, 4.4vw, 84px) 0; }
-.con-info__title { font-size: clamp(52px, 6.1vw, 118px); font-weight: 500; letter-spacing: -0.04em; line-height: 1; color: var(--white); }
+.con-top__in { display: grid; grid-template-columns: 1fr 1fr; min-height: 100svh; }
+.con-info { display: flex; flex-direction: column; justify-content: center; padding: calc(var(--header-h) + clamp(32px, 3.5vw, 64px)) clamp(24px, 5.5vw, 105px) clamp(40px, 3.6vw, 70px) 0; }
+.con-info__title { font-size: clamp(48px, 4.6vw, 88px); font-weight: 500; letter-spacing: -0.04em; line-height: 1; color: var(--white); }
 .con-info__title .split-line > span { animation: titleUp 1.1s var(--ease-out) 0.3s both; transform: none; }
 @keyframes titleUp { from { transform: translateY(105%); } }
 .con-info__dash { display: block; width: clamp(36px, 2.5vw, 48px); height: 1px; margin-top: clamp(18px, 1.6vw, 30px); background: rgba(255, 255, 255, 0.5); }
-.con-info__phone { align-self: flex-start; margin-top: clamp(56px, 6.9vw, 132px); font-size: clamp(34px, 3.2vw, 62px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.1; color: #7fb2e5; transition: color 0.3s; }
+.con-info__phone { align-self: flex-start; margin-top: clamp(48px, 5vw, 96px); font-size: clamp(30px, 2.5vw, 48px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.1; color: #7fb2e5; transition: color 0.3s; }
 .con-info__phone:hover { color: var(--white); }
 .con-info__dl { margin: clamp(36px, 3.6vw, 70px) 0 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
-.con-info__row { display: grid; grid-template-columns: minmax(0, 242fr) minmax(0, 614fr); gap: 16px; padding: clamp(14px, 1.3vw, 24px) 0; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
-.con-info__row dt { padding-top: 0.25em; font-size: clamp(10px, 0.65vw, 12px); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
-.con-info__row dd { margin: 0; font-size: clamp(14px, 0.95vw, 18px); line-height: 1.45; color: var(--white); }
+.con-info__row { display: grid; grid-template-columns: minmax(0, 242fr) minmax(0, 614fr); gap: 16px; padding: clamp(18px, 1.5vw, 28px) 0; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+.con-info__row dt { padding-top: 0.3em; font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
+.con-info__row dd { margin: 0; font-size: 16px; line-height: 1.5; color: var(--white); }
 .con-info__row dd a { border-bottom: 1px solid transparent; transition: border-color 0.3s; }
 .con-info__row dd a:hover { border-color: currentColor; }
 .con-info__line { display: block; }
@@ -241,15 +233,9 @@ async function send() {
 
 /* ---------- Заявка ---------- */
 .con-req { padding: clamp(72px, 6.3vw, 120px) 0 clamp(80px, 7vw, 135px); }
-.con-req__grid { display: grid; grid-template-columns: minmax(0, 808fr) minmax(0, 992fr); gap: 0 32px; align-items: start; }
-.con-req__side { max-width: 580px; }
-.con-req__lead { margin-top: clamp(24px, 2.4vw, 46px); max-width: 28em; font-size: clamp(15px, 1.05vw, 20px); line-height: 1.6; color: var(--grey); }
-.con-next__k { margin-top: clamp(56px, 5.6vw, 108px); color: var(--grey); }
-.con-next { list-style: none; margin: clamp(16px, 1.4vw, 26px) 0 0; padding: 0; border-top: 1px solid var(--hair); }
-.con-next li { display: flex; align-items: center; gap: clamp(24px, 2.6vw, 50px); min-height: clamp(48px, 3.3vw, 64px); border-bottom: 1px solid var(--hair); font-size: clamp(14px, 0.95vw, 18px); color: var(--deep-2); }
-.con-next span { width: 2em; font-family: var(--font-head); font-size: clamp(12px, 0.8vw, 15px); font-weight: 500; color: var(--blue); }
-.con-next.rv li { opacity: 0; transform: translateX(-16px); transition: opacity 0.8s var(--ease-out), transform 0.9s var(--ease-out); transition-delay: calc(var(--i) * 120ms); }
-.con-next.is-in li { opacity: 1; transform: none; }
+.con-req__grid { display: grid; grid-template-columns: minmax(0, 808fr) minmax(0, 992fr); gap: 0 32px; align-items: stretch; }
+.con-req__side { display: flex; flex-direction: column; align-items: flex-start; max-width: 580px; }
+.con-req__lead { margin-top: clamp(24px, 2.4vw, 46px); max-width: 28em; font-size: 16px; line-height: 1.6; color: var(--grey); }
 
 .con-form { display: flex; flex-direction: column; }
 .con-grp { display: grid; grid-template-columns: minmax(0, 257fr) minmax(0, 735fr); padding: clamp(20px, 1.25vw, 24px) 0; border-bottom: 1px solid #dfe3e8; }
@@ -259,8 +245,8 @@ async function send() {
 .con-grp__fields { grid-column: 2; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 
 .con-f { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: clamp(52px, 3.3vw, 64px); padding: 0 clamp(14px, 1.05vw, 20px); background: var(--field); cursor: text; }
-.con-f > span { flex: none; font-size: clamp(13px, 0.8vw, 15px); color: var(--deep-2); }
-.con-f input, .con-f textarea { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font: inherit; font-size: clamp(14px, 0.95vw, 17px); color: var(--deep-2); }
+.con-f > span { flex: none; font-size: 16px; color: var(--deep-2); }
+.con-f input, .con-f textarea { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font: inherit; font-size: 16px; color: var(--deep-2); }
 .con-f input { height: clamp(52px, 3.3vw, 64px); text-align: right; }
 .con-f input::placeholder, .con-f textarea::placeholder { color: #9aa6b4; }
 .con-f::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--blue); transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease); }
@@ -269,22 +255,24 @@ async function send() {
 .con-f--area textarea { min-height: clamp(70px, 4.6vw, 88px); resize: vertical; line-height: 1.5; }
 .con-f--file { cursor: pointer; }
 .con-f--file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.con-f--file em { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-style: normal; font-size: clamp(14px, 0.95vw, 17px); color: var(--blue); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.con-f--file em { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-style: normal; font-size: 16px; color: var(--blue); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .con-f--file svg { width: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; }
 
 .con-dirs { padding: clamp(16px, 1.25vw, 24px) clamp(14px, 1.05vw, 20px) clamp(18px, 1.4vw, 26px); background: var(--field); }
-.con-dirs__k { font-size: clamp(13px, 0.8vw, 15px); color: var(--deep-2); }
+.con-dirs__k { font-size: 16px; color: var(--deep-2); }
 .con-dirs__list { display: flex; flex-wrap: wrap; gap: 8px clamp(10px, 1.3vw, 26px); margin-top: clamp(12px, 1vw, 18px); }
 .con-chip { height: clamp(32px, 1.9vw, 36px); padding: 0 clamp(12px, 0.75vw, 15px); background: var(--white); border: 1px solid #d6dbe2; font-size: clamp(12px, 0.75vw, 14px); font-weight: 500; color: var(--deep-2); transition: background 0.3s, color 0.3s, border-color 0.3s; }
 .con-chip:hover { border-color: var(--deep-2); }
 .con-chip.is-on { background: var(--deep-2); border-color: var(--deep-2); color: var(--white); }
 
-.con-check { display: flex; gap: 10px; align-items: center; margin-top: clamp(16px, 1.6vw, 30px); font-size: clamp(12px, 0.75vw, 14px); color: var(--deep-2); cursor: pointer; }
+.con-check { display: flex; gap: 10px; align-items: center; margin-top: clamp(16px, 1.6vw, 30px); font-size: 14px; color: var(--deep-2); cursor: pointer; }
 .con-check input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--deep-2); }
 .con-check a { text-decoration: underline; text-underline-offset: 3px; }
 .con-err { font-size: 14px; color: #d9534f; }
-.con-send { align-self: flex-start; display: inline-flex; align-items: center; gap: clamp(28px, 2.4vw, 46px); height: clamp(48px, 3.3vw, 64px); margin-top: clamp(16px, 1.5vw, 28px); padding: 0 clamp(20px, 1.4vw, 27px); background: var(--deep-2); color: var(--white); font-size: clamp(14px, 0.85vw, 16px); font-weight: 600; transition: background 0.3s; }
+.con-send { flex: none; align-self: flex-start; display: inline-flex; align-items: center; gap: clamp(28px, 2.4vw, 46px); height: clamp(48px, 3.3vw, 64px); margin-top: auto; padding: 0 clamp(20px, 1.4vw, 27px); background: var(--deep-2); color: var(--white); font-size: clamp(14px, 0.85vw, 16px); font-weight: 600; transition: background 0.3s; }
 .con-send:hover { background: var(--blue); }
+/* кнопка стоит на уровне поля «Файл», как в макете */
+.con-req__side .con-send { margin-bottom: clamp(44px, 3.6vw, 70px); }
 .con-send:disabled { opacity: 0.6; cursor: default; }
 .con-send svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform 0.4s var(--ease); }
 .con-send:hover svg { transform: translateX(4px); }
@@ -295,8 +283,13 @@ async function send() {
   .con-info { padding-right: 0; }
   .con-map { position: relative; left: auto; height: clamp(360px, 70vw, 560px); }
   .con-map::before { display: none; }
-  .con-req__grid { grid-template-columns: 1fr; row-gap: 56px; }
+  .con-req__grid { grid-template-columns: 1fr; }
   .con-req__side { max-width: 640px; }
+  /* на узком экране кнопка уходит под форму */
+  .con-req__side { display: contents; }
+  .con-req__grid { row-gap: 0; }
+  .con-form { order: 2; margin-top: 48px; }
+  .con-req__side .con-send { order: 3; margin: 24px 0 0; }
 }
 /* ---------- Телефон ---------- */
 @media (max-width: 640px) {

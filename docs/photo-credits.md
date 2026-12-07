@@ -1,0 +1,24 @@
+# Источники фото (Unsplash, бесплатная лицензия)
+
+- public/images/services/psd.jpg https://images.unsplash.com/photo-1603901622056-0a5bee231395
+- public/images/services/tender.jpg https://images.unsplash.com/photo-1681505531034-8d67054e07f6
+- public/images/services/feasibility.jpg https://images.unsplash.com/photo-1618044733300-9472054094ee
+- public/images/services/detailed.jpg https://images.unsplash.com/photo-1705579607707-717fb965145f
+- public/images/services/hydraulic.jpg https://images.unsplash.com/photo-1693907986952-3cd372e4c9d8
+- public/images/services/esia.jpg https://images.unsplash.com/photo-1566016485076-c39a9adaca50
+- public/images/services/surveys.jpg https://images.unsplash.com/photo-1654643353201-8123d31163db
+- public/images/services/scada.jpg https://images.unsplash.com/photo-1685720543547-cc4873188c75
+- public/images/blog/hydraulic-model.jpg https://images.unsplash.com/photo-1744627049721-73c27008ad28
+- public/images/blog/winter-survey.jpg https://images.unsplash.com/photo-1515406421040-3e3a65c4e3a4
+- public/images/blog/fidic.jpg https://images.unsplash.com/photo-1450101499163-c8848c66ca85
+- public/images/blog/supervision.jpg https://images.unsplash.com/photo-1545186070-de624ed19875
+- public/images/blog/license.jpg https://images.unsplash.com/photo-1758518729908-d4220a678d81
+- public/images/blog/hero-office.jpg https://images.unsplash.com/photo-1769149068959-b11392164add
+- public/images/blog/khorezm.jpg https://images.unsplash.com/photo-1674578745937-c73f81bdda07
+- public/images/blog/esia.jpg https://images.unsplash.com/photo-1690714815502-7fe16c6a6337
+- public/images/og-cover.jpg https://images.unsplash.com/photo-1644389355109-15b26f71c36b
+- public/images/why/1-team.jpg https://images.unsplash.com/photo-1632862378069-4ad0348cea4f
+- public/images/why/2-calc.jpg https://images.unsplash.com/photo-1582572186057-0e74d3c715ea
+- public/images/why/3-pipes.jpg https://images.unsplash.com/photo-1586057285471-2f78bffaf074
+- public/images/why/4-site.jpg https://images.unsplash.com/photo-1760963301666-582b92218a19
+- public/images/why/5-plant.jpg https://images.unsplash.com/photo-1533163238111-4a7ced54f2e4

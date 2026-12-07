@@ -215,19 +215,19 @@ const dict = {
   },
   'ab.who': { ru: 'Кто мы', uz: 'Biz kimmiz', en: 'Who we are' },
   'ab.who.lead1': {
-    ru: 'Water Engineering-Pro проектирует системы водоснабжения, канализации и очистки сточных вод.',
-    uz: 'Water Engineering-Pro suv ta’minoti, kanalizatsiya va oqova suvlarni tozalash tizimlarini loyihalaydi.',
-    en: 'Water Engineering-Pro designs water supply, sewerage and wastewater treatment systems.',
+    ru: 'Water Engineering-Pro (WEP) основана в 2020 году и специализируется на водоснабжении, канализации и очистке сточных вод.',
+    uz: 'Water Engineering-Pro (WEP) 2020-yilda tashkil etilgan va suv ta’minoti, kanalizatsiya hamda oqova suvlarni tozalashga ixtisoslashgan.',
+    en: 'Water Engineering-Pro (WEP) was founded in 2020 and specialises in water supply, sewerage and wastewater treatment.',
   },
   'ab.who.lead2': {
-    ru: 'Работаем с государственными заказчиками и проектами, которые финансируют Всемирный банк, ADB и AFD.',
-    uz: 'Davlat buyurtmachilari hamda Jahon banki, ADB va AFD moliyalashtiradigan loyihalar bilan ishlaymiz.',
-    en: 'We work with public clients and on projects financed by the World Bank, ADB and AFD.',
+    ru: 'Компания сопровождает проекты от подготовки ТЭО до авторского и технического надзора.',
+    uz: 'Kompaniya loyihalarni TIA tayyorlashdan mualliflik va texnik nazoratgacha olib boradi.',
+    en: 'The company supports projects from the feasibility study to designer and technical supervision.',
   },
   'ab.who.p1': {
-    ru: 'Команда ведёт объект целиком: изыскания, ТЭО, рабочий проект, тендерная документация, технический надзор и запуск. Так заказчик получает одного ответственного подрядчика на весь цикл.',
-    uz: 'Jamoa obyektni to‘liq olib boradi: qidiruv, TIA, ishchi loyiha, tender hujjatlari, texnik nazorat va ishga tushirish. Buyurtmachi butun sikl uchun bitta mas’ul pudratchiga ega bo‘ladi.',
-    en: 'The team runs the whole job: surveys, feasibility study, detailed design, tender documents, technical supervision and commissioning. The client gets one accountable contractor for the full cycle.',
+    ru: 'WEP имеет опыт работы над инфраструктурными проектами в Узбекистане, финансируемыми международными финансовыми институтами. Эти проекты охватывают строительство и модернизацию систем водоснабжения и водоотведения.',
+    uz: 'WEP O‘zbekistonda xalqaro moliya institutlari tomonidan moliyalashtiriladigan infratuzilma loyihalarida tajribaga ega. Bu loyihalar suv ta’minoti va oqova suv tizimlarini qurish hamda modernizatsiya qilishni qamrab oladi.',
+    en: 'WEP has experience on infrastructure projects in Uzbekistan financed by international financial institutions. These projects cover the construction and modernisation of water supply and wastewater systems.',
   },
   'ab.who.p2': {
     ru: 'Проектируем по нормам Узбекистана и требованиям международных финансовых институтов. Работаем по условиям контрактов FIDIC и готовим экологические разделы по стандартам банков.',

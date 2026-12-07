@@ -17,7 +17,6 @@ export const partners = [
   { name: 'AFD — Французское агентство развития', logo: '/images/partners/mono/afd.png' },
   { name: 'Азиатский банк развития', logo: '/images/partners/mono/adb.png' },
   { name: 'O‘zsuvta’minot', logo: '/images/partners/mono/uzsuvtaminot.png' },
-  // TODO: в макете есть SUEZ, на прежнем сайте его не было — уточнить у клиента
   { name: 'SUEZ', logo: '/images/partners/mono/suez.png' },
   { name: 'Egis', logo: '/images/partners/mono/egis.png' },
   { name: 'Posch & Partners', logo: '/images/partners/mono/posch.png' },
