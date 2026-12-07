@@ -10,6 +10,10 @@ export const site = {
   // TODO: уточнить у клиента e-mail — на текущем сайте он не указан
   email: 'info@watereng.pro',
   address: 'Ташкент, ул. Қори Ниёзий, 72',
+  // части адреса для страницы контактов (район — как в подвале и макете «Контакты»)
+  city: 'Ташкент',
+  district: 'Мирзо-Улугбекский район',
+  street: 'ул. Қори Ниёзий, 72',
   landmark: 'Ориентир: СМИ / Silk96',
   hours: 'Пн–Пт, 9:00–18:00',
   mapUrl: 'https://yandex.uz/maps/?text=%D0%A2%D0%B0%D1%88%D0%BA%D0%B5%D0%BD%D1%82%2C%20%D1%83%D0%BB.%20%D0%9A%D0%BE%D1%80%D0%B8%20%D0%9D%D0%B8%D1%91%D0%B7%D0%B8%D0%B9%2C%2072',
@@ -29,13 +33,6 @@ export const nav = [
   { to: '/career', key: 'nav.career', label: 'Карьера' },
   { to: '/blog', key: 'nav.blog', label: 'Блог' },
   { to: '/contacts', key: 'nav.contacts', label: 'Контакты' },
-]
-
-export const stats = [
-  { value: 10, unit: 'unit.plus', key: 'stat.years' },
-  { value: 300, unit: 'unit.k', key: 'stat.people' },
-  { value: 300, unit: 'unit.km', key: 'stat.km' },
-  { value: 45, unit: 'unit.m3k', key: 'stat.m3' },
 ]
 
 export const advantages = [

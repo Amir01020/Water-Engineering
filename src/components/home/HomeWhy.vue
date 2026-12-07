@@ -2,7 +2,7 @@
   <!-- Почему выбирают нас: пять карточек в ряд из шести мест. Под каждой карточкой спрятано её фото.
        У активной карточки фото выезжает из-под неё вправо, а карточки справа отъезжают на место дальше.
        Пока не наводили — активна последняя (фото в конце ряда); после наведения активной остаётся та,
-       на которой курсор был последним. Линии сетки прорисовываются, когда секция дошла до 75% экрана. -->
+       на которой курсор был последним. Линии сетки прорисовываются, когда до них дошла путеводная линия от заголовка. -->
   <section class="hw section">
     <div class="container">
       <div class="hw-head">
@@ -13,8 +13,7 @@
       <div
         ref="grid"
         class="hw-grid ln-wait"
-        :class="{ 'is-drawn': p > 0 }"
-        :style="{ '--n': advantages.length + 1, '--ox': `${((active + 1) / (advantages.length + 1)) * 100}%` }"
+        :style="{ '--n': advantages.length + 1 }"
       >
         <div
           v-for="(a, i) in advantages"
@@ -47,7 +46,7 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import { advantages } from '@/data/site'
 
 // пока не наводили — активна последняя карточка; дальше — та, где курсор был последним
@@ -56,28 +55,7 @@ const active = ref(advantages.length - 1)
 // туда выезжает фото активной карточки
 const slot = (i) => (i <= active.value ? i : i + 1)
 
-// отрезок путеводной линии: кончик на 75% высоты экрана, как у остальных отрезков на главной
-const grid = ref(null)
-const p = ref(0)
-const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-const update = () => {
-  const el = grid.value
-  if (!el) return
-  const r = el.getBoundingClientRect()
-  p.value = still ? 1 : Math.min(1, Math.max(0, (window.innerHeight * 0.75 - r.top) / r.height))
-}
-let raf
-const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update) }
-onMounted(() => {
-  window.addEventListener('scroll', onScroll, { passive: true })
-  window.addEventListener('resize', onScroll)
-  update()
-})
-onBeforeUnmount(() => {
-  window.removeEventListener('scroll', onScroll)
-  window.removeEventListener('resize', onScroll)
-  cancelAnimationFrame(raf)
-})
+// линии сетки прорисовывает путеводная линия главной (homeGuide): когда она дотронулась до сетки
 </script>
 
 <style scoped>

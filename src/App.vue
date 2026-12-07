@@ -8,13 +8,14 @@
       <Transition :css="false" @before-leave="beforeLeave" @leave="leave" @enter="enter" @after-enter="afterEnter">
         <div :key="route.path" class="page">
           <component :is="Component" />
-          <SiteFooter v-if="!route.meta.bare" />
+          <SiteFooter v-if="!route.meta.bare" :cta="!route.meta.noCta" />
         </div>
       </Transition>
     </router-view>
   </main>
 
   <LeadModal />
+  <CookieConsent />
 </template>
 
 <script setup>
@@ -23,6 +24,7 @@ import { useRouter } from 'vue-router'
 import SiteHeader from '@/components/SiteHeader.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
 import LeadModal from '@/components/LeadModal.vue'
+import CookieConsent from '@/components/CookieConsent.vue'
 import Preloader from '@/components/Preloader.vue'
 import { ui, initLenis, getLenis, ScrollTrigger } from '@/composables/ui'
 

@@ -1,6 +1,7 @@
 <template>
-  <!-- Шапка по макету «Group 8»: слева бургер (открывает меню направлений) и разделы — «Услуги» ведёт
-       на страницу услуг; по центру логотип, справа язык, телефон и «Связаться». -->
+  <!-- Шапка по макету «Group 8 (1)»: слева «☰» (открывает меню направлений), «Услуги» (страница услуг) и разделы,
+       по центру логотип, справа язык, телефон (иконкой) и «Пригласить на тендер».
+       При прокрутке вниз шапка уезжает, при прокрутке вверх возвращается на «стеклянной» подложке. -->
   <header
     class="hdr"
     :class="{
@@ -14,7 +15,8 @@
       <nav class="hdr__nav">
         <button class="hdr__burger-btn" :aria-expanded="ui.menuOpen" :aria-label="ui.menuOpen ? $t('menu.close') : $t('menu.open')" @click="ui.menuOpen = !ui.menuOpen">
           <span class="hdr__burger" :class="{ 'is-open': ui.menuOpen }"><i /><i /></span>
-          <span class="hdr__menu-label">{{ ui.menuOpen ? $t('menu.close') : $t('menu.open') }}</span>
+          <!-- на десктопе — только значок (рядом ссылка «Услуги»), на планшете и телефоне — подпись «Меню» -->
+          <span class="hdr__menu-label hdr__menu-label--narrow">{{ ui.menuOpen ? $t('menu.close') : $t('menu.open') }}</span>
         </button>
         <router-link v-for="n in links" :key="n.to" :to="n.to" class="hdr__a">{{ $t(n.key) }}</router-link>
       </nav>
@@ -32,8 +34,10 @@
             <button v-for="l in others" :key="l.code" class="hdr__box lang__opt" @click="pick(l.code)">{{ l.label }}</button>
           </div>
         </div>
-        <a :href="site.phoneHref" class="hdr__box hdr__phone">{{ site.phone }}</a>
-        <button class="hdr__cta" @click="openLead('Шапка')">
+        <a :href="site.phoneHref" class="hdr__box hdr__phone" :aria-label="`${$t('hdr.call')} ${site.phone}`" :title="site.phone">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 3.5 6 3.2c-1.3.2-2.6 1.6-2.6 3 .3 7.4 7 14.1 14.4 14.4 1.4 0 2.8-1.3 3-2.6l-.3-2.2a1 1 0 0 0-.8-.8l-3.5-.8a1 1 0 0 0-1 .3l-1.4 1.5a12.5 12.5 0 0 1-5.8-5.8l1.5-1.4a1 1 0 0 0 .3-1l-.8-3.5a1 1 0 0 0-.8-.8Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" /></svg>
+        </a>
+        <button class="hdr__cta" :aria-label="$t('hdr.cta')" @click="openLead('Шапка — пригласить на тендер')">
           <span>{{ $t('hdr.cta') }}</span>
           <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 9h15M10 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
         </button>
@@ -90,7 +94,7 @@ const route = useRoute()
 const hiddenOnScroll = ref(false)
 const solid = ref(false)
 const isDark = ref(true)
-// порядок разделов — как в макете
+// порядок разделов — как в макете; «☰» перед ними открывает меню направлений
 const order = ['/services', '/about', '/projects', '/blog', '/career', '/contacts']
 const links = order.map((to) => nav.find((n) => n.to === to)).filter(Boolean)
 const svcKey = {
@@ -114,11 +118,16 @@ const detectBg = () => {
   const under = els.find((el) => !el.closest('.hdr, .pre, .curtain'))
   isDark.value = !!under?.closest('.dark, .menu, .is-video')
 }
+// вниз — шапка уезжает сразу, как ушла с верха страницы; вверх — возвращается на стеклянной подложке.
+// Мелкие подёргивания (меньше 4px) не считаем
 const onScroll = () => {
   const y = window.scrollY
   detectBg()
-  solid.value = y > 40
-  hiddenOnScroll.value = y > 300 && y > lastY
+  solid.value = y > 8
+  const dy = y - lastY
+  if (y <= 8) hiddenOnScroll.value = false
+  else if (Math.abs(dy) >= 4) hiddenOnScroll.value = dy > 0
+  else return
   lastY = y
 }
 // шапка перекрашивается под открытое меню, когда оно уже поднялось под неё; при закрытии — сразу
@@ -156,30 +165,35 @@ onBeforeUnmount(() => {
   position: fixed; top: 0; left: 0; right: 0; z-index: 120;
   height: var(--header-h);
   color: var(--fg);
-  transition: transform 0.6s var(--ease), color 0.4s, background-color 0.4s, box-shadow 0.4s;
+  border-bottom: 1px solid transparent;
+  transition: transform 0.6s var(--ease), color 0.4s, background-color 0.4s, border-color 0.4s, backdrop-filter 0.4s;
 }
 .hdr.is-light { --fg: var(--deep); --box: var(--deep-2); --cta-bg: var(--deep-2); --cta-fg: var(--white); }
-/* после прокрутки у шапки появляется подложка, чтобы она не сливалась с текстом страницы */
-.hdr.is-solid { background: rgba(19, 33, 61, 0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-.hdr.is-solid.is-light { background: rgba(255, 255, 255, 0.94); box-shadow: 0 1px 0 var(--line); }
+/* после прокрутки — «стекло»: размытие того, что под шапкой, лёгкая светлая подложка, без синего */
+.hdr.is-solid {
+  background: rgba(255, 255, 255, 0.1); border-bottom-color: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4);
+}
+.hdr.is-solid.is-light { background: rgba(255, 255, 255, 0.6); border-bottom-color: rgba(26, 43, 76, 0.08); }
 .hdr.is-hidden { transform: translateY(-110%); }
 
 /* края шапки совпадают с краями контента страницы */
 .hdr__in { position: relative; height: 100%; max-width: var(--maxw); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--gutter); }
 
 /* слева: «Услуги» с бургером и разделы */
-.hdr__nav { display: flex; align-items: center; gap: clamp(20px, 2.2vw, 38px); font-size: 15px; font-weight: 500; transition: color 0.4s; }
+.hdr__nav { --gap: clamp(20px, 2.2vw, 38px); display: flex; align-items: center; gap: var(--gap); font-size: 15px; font-weight: 500; transition: color 0.4s; }
 .hdr__a { position: relative; white-space: nowrap; }
 .hdr__a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 0.45s var(--ease); }
 .hdr__a:hover::after, .hdr__a.router-link-active::after { transform: scaleX(1); transform-origin: left; }
-.hdr__burger-btn { display: inline-flex; align-items: center; gap: 12px; padding: 12px; margin: -12px -2px -12px -12px; font-weight: 500; white-space: nowrap; }
+/* значок меню стоит вплотную к «Услуги», как «☰ Услуги» в макете (между ними ~14px, а не общий шаг разделов) */
+.hdr__burger-btn { display: inline-flex; align-items: center; gap: 12px; padding: 12px; margin: -12px calc(2px - var(--gap)) -12px -12px; font-weight: 500; white-space: nowrap; }
 .hdr__burger { position: relative; width: 22px; height: 14px; flex: none; }
 .hdr__burger i { position: absolute; left: 0; right: 0; height: 1.5px; background: currentColor; transition: transform 0.5s var(--ease), top 0.5s var(--ease); }
 .hdr__burger i:first-child { top: 3px; }
 .hdr__burger i:last-child { top: 10px; }
 .hdr__burger.is-open i:first-child { top: 6.5px; transform: rotate(45deg); }
 .hdr__burger.is-open i:last-child { top: 6.5px; transform: rotate(-45deg); }
-.hdr__menu-label { display: none; }
+.hdr__menu-label--narrow { display: none; }
 
 /* логотип строго по центру */
 .hdr__logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; }
@@ -199,16 +213,18 @@ onBeforeUnmount(() => {
 .lang__list { position: absolute; left: 0; top: 100%; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity 0.25s, transform 0.3s var(--ease), visibility 0.3s; }
 .lang.is-open .lang__list { opacity: 1; visibility: visible; transform: none; }
 .lang__opt { width: 46px; padding: 0; margin-top: -1px; background: var(--white); color: var(--deep); border-color: var(--deep-2); }
+.hdr__phone { width: 46px; padding: 0; }
+.hdr__phone svg { width: 22px; height: 22px; }
 .hdr__cta {
   position: relative; isolation: isolate; overflow: hidden;
-  display: inline-flex; align-items: center; gap: 28px; height: 46px; padding: 0 22px;
-  background: var(--cta-bg); color: var(--cta-fg); font-size: 16px; font-weight: 500; letter-spacing: 0.02em; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: space-between; gap: clamp(28px, 2.6vw, 48px); height: 46px; padding: 0 20px 0 22px;
+  background: var(--cta-bg); color: var(--cta-fg); font-size: 16px; font-weight: 500; letter-spacing: 0.03em; white-space: nowrap;
   transition: background 0.4s, color 0.4s;
 }
 .hdr__cta::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--cyan); transform: scaleX(0); transform-origin: right; transition: transform 0.5s var(--ease); }
 .hdr__cta:hover::before { transform: scaleX(1); transform-origin: left; }
 .hdr__cta:hover { color: var(--deep); }
-.hdr__cta svg { width: 15px; transition: transform 0.4s var(--ease); }
+.hdr__cta svg { width: 14px; flex: none; transition: transform 0.4s var(--ease); }
 .hdr__cta:hover svg { transform: translateX(4px); }
 
 /* меню открыто: левая часть шапки лежит на светлой панели, правая — на фото */
@@ -269,13 +285,18 @@ onBeforeUnmount(() => {
 
 /* ---------- Ноутбуки поменьше ---------- */
 @media (max-width: 1360px) {
-  .hdr__nav { gap: 22px; font-size: 14px; }
-  .hdr__phone { display: none; }
+  .hdr__nav { --gap: 22px; font-size: 14px; }
+  .hdr__cta { gap: 24px; font-size: 15px; letter-spacing: 0.02em; }
+}
+/* разделы плотнее, чтобы не подходить вплотную к логотипу */
+@media (max-width: 1240px) {
+  .hdr__nav { --gap: 16px; }
 }
 /* ---------- Планшет и телефон: разделы прячутся в меню ---------- */
 @media (max-width: 1100px) {
   .hdr__a { display: none; }
-  .hdr__menu-label { display: inline; }
+  .hdr__menu-label--narrow { display: inline; }
+  .hdr__burger-btn { margin-right: -2px; }
   .menu { grid-template-columns: 1fr; }
   .menu__photo { display: none; }
   .menu__list { margin: 0; }
@@ -286,10 +307,15 @@ onBeforeUnmount(() => {
   /* меню на весь экран светлое — шапка над ним тёмным цветом */
   .hdr.is-menu { --fg: var(--deep); --box: var(--deep-2); --cta-bg: var(--deep-2); --cta-fg: var(--white); }
 }
-@media (max-width: 600px) {
+/* узкий планшет: кнопка «Пригласить на тендер» — только стрелкой, чтобы не наезжать на логотип по центру */
+@media (max-width: 900px) {
   .hdr__cta span { display: none; }
   .hdr__cta { gap: 0; width: 46px; padding: 0; justify-content: center; }
-  .hdr__right { gap: 8px; }
+}
+@media (max-width: 600px) {
+  .hdr__cta { width: 42px; height: 42px; }
+  .hdr__box, .lang__cur, .lang__opt, .hdr__phone { width: 42px; height: 42px; }
+  .hdr__right { gap: 6px; }
   .hdr__logo :deep(.logo) { width: 44px; height: 45px; }
   .menu__item { font-size: 21px; line-height: 1.55; }
 }

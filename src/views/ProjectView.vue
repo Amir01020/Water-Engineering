@@ -1,149 +1,311 @@
 <template>
-  <div v-if="project">
-    <section class="pv-hero dark">
-      <div class="pv-hero__img">
-        <AppImage :src="project.image" :alt="project.title" eager :animate="false" />
-      </div>
-      <div class="pv-hero__shade" />
-      <div class="container pv-hero__in">
-        <div class="crumbs">
-          <router-link to="/">Главная</router-link><span>/</span><router-link to="/projects">Проекты</router-link><span>/</span><span>{{ project.region }}</span>
-        </div>
-        <h1 class="h1 pv-hero__title" v-reveal>
-          <span class="split-line"><span>{{ project.title }}</span></span>
-        </h1>
-        <div class="pv-hero__meta mono">
-          <span class="tag" :class="{ 'tag--live': project.status === 'progress' }">{{ project.status === 'progress' ? 'В процессе' : 'Завершён' }}</span>
+  <!-- Кейс проекта по макету «Проект · Кейс»: крошки и заголовок, широкое фото, «О проекте»,
+       строка параметров с вертикальными разделителями, «Что мы сделали» (сетка этапов, активный подсвечен синим),
+       «Другие проекты» на светлом фоне и две тёмные карточки: заявка и вакансии -->
+  <div v-if="project" :key="project.slug" class="cs">
+    <section class="cs-top">
+      <div class="container">
+        <nav class="cs-crumbs" :aria-label="$t('prj.crumbs')">
+          <router-link to="/">{{ $t('nav.home') }}</router-link>
+          <span aria-hidden="true">/</span>
+          <router-link to="/projects">{{ $t('nav.projects') }}</router-link>
+          <span aria-hidden="true">/</span>
           <span>{{ project.region }}</span>
-          <span>{{ project.funder }}</span>
-        </div>
+        </nav>
+        <h1 class="cs-title" v-reveal>
+          <span class="split-line"><span>{{ project.short || project.title }}</span></span>
+        </h1>
+        <figure class="cs-hero">
+          <img :src="project.card || project.cover || project.image" :alt="project.title" fetchpriority="high" />
+        </figure>
       </div>
     </section>
 
-    <!-- факты -->
-    <section class="facts">
-      <div class="container facts__grid">
-        <div v-for="(f, i) in project.facts" :key="i" class="facts__item" v-reveal :style="{ transitionDelay: `${i * 90}ms` }">
-          <strong>{{ f.value }}</strong>
-          <span class="muted">{{ f.label }}</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container pv-body">
-        <aside class="pv-side">
-          <dl class="pv-spec">
-            <dt class="mono">Регион</dt><dd>{{ project.region }}</dd>
-            <dt class="mono">Финансирование</dt><dd>{{ project.funder }}</dd>
-            <dt class="mono">Направление</dt><dd>{{ project.categories.join(', ') }}</dd>
-            <dt class="mono">Состав работ</dt>
-            <dd><span v-for="s in project.scope" :key="s" class="tag pv-chip">{{ s }}</span></dd>
-          </dl>
-          <button class="btn" @click="openLead(`Проект: ${project.title}`)">Похожий проект? Обсудим</button>
-        </aside>
-        <div>
-          <p class="lead pv-lead" v-reveal>{{ project.lead }}</p>
-          <div class="prose">
-            <p v-for="(t, i) in project.text" :key="i" v-reveal>{{ t }}</p>
-          </div>
-
-          <div v-if="project.breakdown" class="bd">
-            <p class="sec-no">Объёмы по городам</p>
-            <div class="bd__grid">
-              <div v-for="b in project.breakdown" :key="b.city" class="bd__card" v-reveal>
-                <h3 class="h3">{{ b.city }}</h3>
+    <!-- О проекте + параметры -->
+    <section class="cs-about">
+      <div class="container">
+        <div class="cs-about__grid">
+          <h2 class="cs-h" v-reveal>{{ L.about }}</h2>
+          <div>
+            <p class="cs-about__lead" v-reveal>{{ aboutLead }}</p>
+            <div v-if="aboutText.length" class="cs-about__text" v-reveal>
+              <p v-for="(t, i) in aboutText" :key="i">{{ t }}</p>
+            </div>
+            <div v-if="project.breakdown" class="cs-bd" v-reveal>
+              <div v-for="b in project.breakdown" :key="b.city" class="cs-bd__item">
+                <h3>{{ b.city }}</h3>
                 <ul><li v-for="it in b.items" :key="it">{{ it }}</li></ul>
               </div>
             </div>
           </div>
-
-          <div class="pv-gallery">
-            <AppImage :src="`/images/gen/${project.slug}-1.jpg`" :fallback="project.image" :alt="project.title" ratio="4 / 3" />
-            <AppImage :src="`/images/gen/${project.slug}-2.jpg`" :alt="project.title" ratio="4 / 3" />
-          </div>
         </div>
+
+        <dl class="cs-spec" :style="{ '--n': spec.length }" v-reveal="'fade'">
+          <div v-for="s in spec" :key="s.k" class="cs-spec__item">
+            <dt>{{ s.k }}</dt>
+            <dd>{{ s.v }}</dd>
+          </div>
+        </dl>
       </div>
     </section>
 
-    <!-- следующий проект -->
-    <router-link :to="`/projects/${next.slug}`" class="next dark card-block" data-cursor>
-      <div class="container next__in">
-        <span class="mono next__k">Следующий проект</span>
-        <strong class="h2 next__title">{{ next.title }}</strong>
-        <svg class="next__arr" viewBox="0 0 60 24"><path d="M0 12h56M46 2l10 10-10 10" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+    <!-- Что мы сделали -->
+    <section v-if="project.steps?.length" class="cs-work">
+      <div class="container cs-work__grid">
+        <div class="cs-work__head">
+          <h2 class="cs-h cs-work__title" v-reveal>
+            <span class="split-line"><span>{{ L.work1 }}</span></span>
+            <span class="split-line"><span style="transition-delay: 90ms">{{ L.work2 }}</span></span>
+          </h2>
+          <p v-if="project.stepsText" class="cs-work__text" v-reveal>{{ project.stepsText }}</p>
+        </div>
+        <ol class="cs-steps" :class="{ 'cs-steps--2': cols === 2 }" :style="{ '--cols': cols }" v-reveal="'fade'" @mouseleave="step = 0">
+          <li
+            v-for="(s, i) in project.steps"
+            :key="s.t"
+            class="cs-step"
+            :class="{ 'is-on': step === i }"
+            tabindex="0"
+            @mouseenter="step = i"
+            @focusin="step = i"
+          >
+            <span class="cs-step__no">{{ pad(i + 1) }}</span>
+            <h3 class="cs-step__title">{{ s.t }}</h3>
+            <p class="cs-step__text">{{ s.p }}</p>
+          </li>
+        </ol>
       </div>
-    </router-link>
+    </section>
+
+    <!-- Другие проекты -->
+    <section class="cs-more">
+      <div class="container">
+        <div class="cs-more__head">
+          <h2 class="cs-h" v-reveal>{{ L.more }}</h2>
+          <router-link to="/projects" class="cs-all">
+            <span>{{ $t('h.prj.all') }}</span>
+            <i aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M2 9h13M10 4l5 5-5 5" /></svg></i>
+          </router-link>
+        </div>
+        <ul class="cs-more__grid">
+          <li v-for="p in related" :key="p.slug" v-reveal="'fade'">
+            <router-link :to="`/projects/${p.slug}`" class="cs-card">
+              <div class="cs-card__media"><img :src="p.cover || p.image" :alt="p.title" loading="lazy" /></div>
+              <div class="cs-card__body">
+                <p class="cs-card__tags"><span v-for="t in cardTags(p)" :key="t">{{ t }}</span></p>
+                <div class="cs-card__row">
+                  <h3 class="cs-card__title">{{ p.short || p.title }}</h3>
+                  <svg class="cs-card__arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8" /></svg>
+                </div>
+              </div>
+            </router-link>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- заявка и вакансии -->
+    <section class="cs-cta">
+      <div class="container cs-cta__grid">
+        <div class="cs-cta__card">
+          <svg class="cs-cta__ico" viewBox="0 0 64 52" aria-hidden="true">
+            <rect x="1" y="1" width="62" height="38" /><path d="M1 30 16 17l13 10 15-17 19 11M22 50h20" />
+          </svg>
+          <h2 class="cs-cta__title">{{ $t('prj.cta1.title') }}</h2>
+          <p class="cs-cta__text">{{ $t('prj.cta1.text') }}</p>
+          <button type="button" class="cs-cta__link" @click="openLead(`Проект: ${project.title}`)">
+            {{ $t('prj.cta1.link') }}
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8" /></svg>
+          </button>
+        </div>
+        <div class="cs-cta__card">
+          <svg class="cs-cta__ico" viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx="26" cy="13" r="12" /><path d="M1 51c0-13.8 11.2-25 25-25s25 11.2 25 25" />
+          </svg>
+          <h2 class="cs-cta__title">{{ $t('prj.cta2.title') }}</h2>
+          <p class="cs-cta__text">{{ $t('prj.cta2.text') }}</p>
+          <router-link to="/career" class="cs-cta__link">
+            {{ $t('prj.cta2.link') }}
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8" /></svg>
+          </router-link>
+        </div>
+      </div>
+    </section>
   </div>
   <NotFoundView v-else />
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import AppImage from '@/components/AppImage.vue'
 import NotFoundView from './NotFoundView.vue'
 import { projects, getProject } from '@/data/projects'
+import { i18n, t } from '@/i18n'
 import { openLead } from '@/composables/ui'
+
+// подписи, которых нет в общем словаре
+const LABELS = {
+  about: { ru: 'О проекте', uz: 'Loyiha haqida', en: 'About the project' },
+  cities: { ru: 'Города', uz: 'Shaharlar', en: 'Cities' },
+  period: { ru: 'Сроки', uz: 'Muddatlar', en: 'Timeline' },
+  work1: { ru: 'Что мы', uz: 'Biz nima', en: 'What we' },
+  work2: { ru: 'сделали', uz: 'qildik', en: 'did' },
+  more: { ru: 'Другие проекты', uz: 'Boshqa loyihalar', en: 'Other projects' },
+}
+const L = computed(() => Object.fromEntries(Object.entries(LABELS).map(([k, v]) => [k, v[i18n.locale] || v.ru])))
 
 const route = useRoute()
 const project = computed(() => getProject(route.params.slug))
-const next = computed(() => {
-  const i = projects.findIndex((p) => p.slug === route.params.slug)
-  return projects[(i + 1) % projects.length]
+
+const aboutLead = computed(() => project.value.about?.lead || project.value.lead)
+const aboutText = computed(() => project.value.about?.text || project.value.text || [])
+
+// строка параметров: пустые поля не показываем
+const spec = computed(() => {
+  const p = project.value
+  return [
+    { k: t('prj.f.region'), v: p.region },
+    { k: L.value.cities, v: p.cities },
+    { k: t('prj.f.dir'), v: p.categories?.join(', ') },
+    { k: t('prj.f.fund'), v: p.facets?.fund || p.funder },
+    { k: L.value.period, v: p.period },
+  ].filter((s) => s.v)
 })
+
+// этапы: по три в ряд, четыре и два — по два
+const cols = computed(() => {
+  const n = project.value.steps?.length || 0
+  return n === 4 || n === 2 ? 2 : 3
+})
+const step = ref(0)
+watch(() => route.params.slug, () => { step.value = 0 })
+
+// «Другие проекты»: заданные в данных, иначе три следующих по списку
+const related = computed(() => {
+  const p = project.value
+  if (p.related?.length) return p.related.map(getProject).filter(Boolean)
+  const i = projects.findIndex((x) => x.slug === p.slug)
+  return [1, 2, 3].map((d) => projects[(i + d) % projects.length])
+})
+const cardTags = (p) => (p.tags?.length ? p.tags.slice(0, 2) : [p.facets?.place, p.facets?.dir].filter(Boolean))
+
+const pad = (n) => String(n).padStart(2, '0')
 </script>
 
 <style scoped>
-.pv-hero { position: relative; min-height: 72svh; display: flex; align-items: flex-end; overflow: hidden; padding: calc(var(--header-h) + 60px) 0 48px; }
-.pv-hero__img { position: absolute; inset: 0; }
-.pv-hero__img :deep(.ai) { height: 100%; }
-.pv-hero__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(28,42,52,.35) 0%, rgba(28,42,52,.15) 40%, rgba(28,42,52,.85) 100%); }
-.pv-hero__img :deep(.ai) { border-radius: 0; }
-.pv-hero__grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.pv-hero__grid line { stroke: rgba(0,199,212,.35); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 12 6; }
-.pv-hero__in { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 28px; }
-.pv-hero__title { font-size: var(--h-size); max-width: 24ch; }
-.pv-hero__meta { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; color: rgba(247,248,250,.7); }
+.cs { --grey: #6b788c; --hair: #e3e5e9; color: var(--deep-2); }
+.cs-h { font-family: var(--font-head); font-size: var(--h-size); font-weight: 500; letter-spacing: -0.03em; line-height: 1.08; color: var(--deep-2); }
 
-.facts { padding-top: var(--gap); }
-.facts__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
-.facts__item { display: flex; flex-direction: column; gap: 8px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 0; }
-.facts__no { color: var(--teal); }
-.facts__item strong { font-size: clamp(26px, 2.6vw, 40px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; }
+/* ---------- верх: крошки, заголовок, фото ---------- */
+.cs-top { padding-top: calc(var(--header-h) + clamp(24px, 3.2vw, 62px)); }
+.cs-crumbs { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: clamp(12px, 0.75vw, 14px); color: var(--grey); }
+.cs-crumbs a { transition: color 0.3s; }
+.cs-crumbs a:hover { color: var(--deep-2); }
+.cs-title { max-width: 19em; margin-top: clamp(14px, 1.2vw, 22px); font-family: var(--font-head); font-size: clamp(32px, 3.9vw, 72px); font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; color: var(--deep-2); }
+.cs-hero { margin: clamp(28px, 2.9vw, 56px) 0 0; aspect-ratio: 1350 / 540; overflow: hidden; background: var(--surface); animation: csPicIn 1.5s var(--ease) 0.25s both; }
+.cs-hero img { width: 100%; height: 100%; object-fit: cover; animation: csPicZoom 2.2s var(--ease-out) 0.25s both; }
+@keyframes csPicIn { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes csPicZoom { from { transform: scale(1.12); } }
 
-.pv-body { display: grid; grid-template-columns: 340px 1fr; gap: clamp(40px, 7vw, 120px); align-items: start; }
-.pv-side { position: sticky; top: calc(var(--header-h) + 30px); display: flex; flex-direction: column; gap: 32px; align-items: flex-start; }
-.pv-spec { margin: 0; display: flex; flex-direction: column; gap: 6px; }
-.pv-spec dt { color: var(--teal); margin-top: 18px; }
-.pv-spec dt:first-child { margin-top: 0; }
-.pv-spec dd { margin: 0; font-size: 16px; display: flex; flex-wrap: wrap; gap: 6px; }
-.pv-chip { text-transform: none; font-family: var(--font); font-size: 13px; letter-spacing: 0; }
-.pv-lead { font-size: clamp(19px, 1.7vw, 24px); letter-spacing: -0.02em; line-height: 1.35; margin-bottom: 40px; max-width: 760px; }
+/* ---------- О проекте ---------- */
+.cs-about { padding-top: clamp(56px, 6.9vw, 132px); }
+.cs-about__grid { display: grid; grid-template-columns: minmax(0, 529fr) minmax(0, 821fr); gap: 32px 0; }
+.cs-about__lead { font-size: clamp(18px, 1.55vw, 30px); line-height: 1.45; letter-spacing: -0.01em; color: var(--deep-2); }
+.cs-about__text { max-width: 41em; margin-top: clamp(20px, 1.9vw, 36px); display: grid; gap: 12px; }
+.cs-about__text p { font-size: clamp(14px, 1vw, 19px); line-height: 1.7; color: var(--grey); }
+.cs-bd { margin-top: clamp(28px, 2.4vw, 44px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.cs-bd__item h3 { font-size: clamp(16px, 1.15vw, 22px); font-weight: 500; color: var(--deep-2); }
+.cs-bd__item ul { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: clamp(13px, 0.9vw, 17px); line-height: 1.5; color: var(--grey); }
 
-.bd { margin-top: 56px; }
-.bd__grid { margin-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.bd__card { border: 1px solid var(--line); border-radius: 0; padding: 24px; display: flex; flex-direction: column; gap: 14px; background: var(--surface); }
-.bd__draw { width: 110px; fill: none; stroke: var(--navy); stroke-width: 1.2; }
-.bd__draw .c { stroke: var(--cyan); }
-.bd__card ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: var(--ink-2); }
-.bd__card li::before { content: '— '; color: var(--teal); }
+/* строка параметров: линия сверху и снизу, между колонками — вертикальные разделители */
+.cs-spec { margin: clamp(56px, 5.4vw, 104px) 0 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+.cs-spec__item { padding: clamp(18px, 1.5vw, 28px) clamp(12px, 1.4vw, 26px) clamp(22px, 1.6vw, 30px); }
+.cs-spec__item:first-child { padding-left: 0; }
+.cs-spec__item + .cs-spec__item { border-left: 1px solid var(--hair); }
+.cs-spec dt { font-size: clamp(12px, 0.75vw, 14px); line-height: 1.3; color: var(--grey); }
+.cs-spec dd { margin: clamp(8px, 0.8vw, 16px) 0 0; font-family: var(--font-head); font-size: clamp(15px, 1.15vw, 22px); line-height: 1.4; color: var(--deep-2); }
 
-.pv-gallery { margin-top: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+/* ---------- Что мы сделали ---------- */
+.cs-work { padding: clamp(80px, 9.4vw, 180px) 0 clamp(64px, 6.3vw, 120px); }
+.cs-work__grid { display: grid; grid-template-columns: minmax(0, 480fr) minmax(0, 870fr); gap: 32px 0; align-items: start; }
+.cs-work__head { padding-right: 32px; }
+.cs-work__title { margin-top: -0.12em; }
+.cs-work__text { max-width: 24em; margin-top: clamp(20px, 1.9vw, 36px); font-size: clamp(14px, 1vw, 19px); line-height: 1.55; color: var(--grey); }
 
-.next { display: block; padding: clamp(48px, 6vw, 88px) 0; }
-.next__in { display: grid; grid-template-columns: 1fr auto; gap: 20px 40px; align-items: end; }
-.next__k { grid-column: 1 / -1; color: var(--cyan); }
-.next__title { max-width: 24ch; font-size: clamp(24px, 2.8vw, 40px); transition: color 0.3s; }
-.next:hover .next__title { color: var(--cyan); }
-.next__arr { width: 60px; transition: transform 0.5s var(--ease); }
-.next:hover .next__arr { transform: translateX(12px); }
+.cs-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); border-top: 1px solid var(--hair); }
+.cs-step { position: relative; display: flex; flex-direction: column; min-height: clamp(240px, 19.8vw, 380px); padding: clamp(22px, 1.9vw, 36px) clamp(18px, 1.9vw, 36px) clamp(26px, 2.2vw, 42px); border-bottom: 1px solid var(--hair); outline: none; }
+.cs-step:not(:nth-child(3n + 1)) { border-left: 1px solid var(--hair); }
+.cs-steps--2 .cs-step { border-left: 0; }
+.cs-steps--2 .cs-step:nth-child(2n) { border-left: 1px solid var(--hair); }
+/* синяя черта сверху активного этапа */
+.cs-step::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--blue); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.6s var(--ease); }
+.cs-step.is-on::before { transform: scaleX(1); }
+.cs-step__no { font-family: var(--font-head); font-size: clamp(40px, 3.35vw, 64px); font-weight: 300; line-height: 1; letter-spacing: -0.02em; color: #dee1e5; transition: color 0.4s; }
+.cs-step.is-on .cs-step__no { color: var(--blue); }
+.cs-step__title { margin-top: auto; padding-top: 32px; font-size: clamp(17px, 1.2vw, 23px); font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; color: var(--deep-2); }
+.cs-step__text { margin-top: clamp(8px, 0.8vw, 14px); font-size: clamp(13px, 0.8vw, 15px); line-height: 1.65; color: var(--grey); }
 
+/* ---------- Другие проекты ---------- */
+.cs-more { padding: clamp(56px, 6.3vw, 120px) 0 clamp(56px, 6.3vw, 120px); background: #f4f8fb; }
+.cs-more__head { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: clamp(28px, 3.5vw, 66px); }
+.cs-all { display: inline-flex; align-items: center; gap: clamp(12px, 1vw, 20px); font-size: clamp(15px, 1.15vw, 22px); color: var(--deep-2); white-space: nowrap; }
+.cs-all span { padding-bottom: 4px; border-bottom: 1px solid currentColor; }
+.cs-all i { display: grid; place-items: center; width: clamp(40px, 2.9vw, 56px); height: clamp(40px, 2.9vw, 56px); border-radius: 50%; background: #e6eaf0; transition: background 0.3s, color 0.3s; }
+.cs-all svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform 0.4s var(--ease); }
+.cs-all:hover i { background: var(--deep-2); color: var(--white); }
+.cs-all:hover svg { transform: translateX(3px); }
+
+.cs-more__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 1.25vw, 24px); }
+.cs-more__grid li { min-width: 0; }
+.cs-card { display: flex; flex-direction: column; height: 100%; background: var(--white); box-shadow: 0 1px 3px rgba(19, 33, 61, 0.06); }
+.cs-card__media { aspect-ratio: 584 / 360; overflow: hidden; background: var(--surface); }
+.cs-card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(0.14, 0.83, 0.4, 1); }
+.cs-card:hover .cs-card__media img { transform: scale(1.05); }
+.cs-card__body { flex: 1; padding: clamp(18px, 1.45vw, 28px) clamp(18px, 1.45vw, 28px) clamp(20px, 1.6vw, 30px); }
+.cs-card__tags { font-family: var(--font-head); font-size: clamp(10px, 0.7vw, 13px); line-height: 1.4; letter-spacing: 0.02em; text-transform: uppercase; color: var(--blue); }
+.cs-card__tags span + span::before { content: '·'; margin: 0 7px; }
+.cs-card__row { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-top: clamp(10px, 0.8vw, 14px); }
+.cs-card__title { font-size: clamp(16px, 1.2vw, 23px); font-weight: 500; line-height: 1.35; letter-spacing: -0.01em; color: var(--deep-2); transition: color 0.3s; }
+.cs-card:hover .cs-card__title { color: var(--blue); }
+.cs-card__arr { flex: none; width: 14px; height: 14px; margin-top: 0.35em; fill: none; stroke: var(--deep-2); stroke-width: 1.5; transition: transform 0.4s var(--ease), stroke 0.3s; }
+.cs-card:hover .cs-card__arr { stroke: var(--blue); transform: translate(2px, -2px); }
+
+/* ---------- заявка и вакансии (как на странице проектов) ---------- */
+.cs-cta { padding-bottom: clamp(64px, 6.3vw, 120px); }
+.cs-cta__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 1.95vw, 38px); }
+.cs-cta__card { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-height: clamp(180px, 12.3vw, 236px); padding: clamp(28px, 2.1vw, 40px) clamp(24px, 2.1vw, 40px); background: var(--deep); border-bottom: 4px solid var(--blue); color: var(--white); }
+.cs-cta__ico { position: absolute; top: clamp(24px, 1.6vw, 30px); right: clamp(24px, 1.8vw, 34px); width: 40px; height: auto; fill: none; stroke: #7fb2d6; stroke-width: 1.5; }
+.cs-cta__title { padding-right: 64px; font-family: var(--font-head); font-size: clamp(22px, 1.6vw, 30px); font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; }
+.cs-cta__text { margin-top: clamp(8px, 0.6vw, 12px); font-size: clamp(14px, 0.9vw, 17px); line-height: 1.5; color: #c4cad4; }
+.cs-cta__link { margin-top: auto; padding-top: 28px; display: inline-flex; align-items: center; gap: 10px; font-size: clamp(13px, 0.8vw, 15px); color: #7fb2d6; transition: color 0.3s; }
+.cs-cta__link:hover { color: var(--white); }
+.cs-cta__link svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: transform 0.4s var(--ease); }
+.cs-cta__link:hover svg { transform: translate(2px, -2px); }
+
+/* ---------- адаптив ---------- */
+@media (max-width: 1100px) {
+  .cs-work__grid { grid-template-columns: 1fr; }
+  .cs-work__head { padding-right: 0; }
+  .cs-spec { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cs-spec__item:nth-child(n + 4) { border-top: 1px solid var(--hair); }
+  .cs-spec__item:nth-child(4) { padding-left: 0; border-left: 0; }
+}
 @media (max-width: 900px) {
-  .facts__grid { grid-template-columns: 1fr; }
-  .pv-body { grid-template-columns: 1fr; }
-  .pv-side { position: static; order: 2; }
-  .bd__grid { grid-template-columns: 1fr; }
-  .pv-gallery { grid-template-columns: 1fr; }
+  .cs-about__grid { grid-template-columns: 1fr; }
+  .cs-hero { aspect-ratio: 16 / 9; }
+  .cs-more__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cs-bd { grid-template-columns: 1fr; gap: 16px; }
+}
+@media (max-width: 700px) {
+  .cs-hero { aspect-ratio: 4 / 3; }
+  .cs-spec { grid-template-columns: 1fr 1fr; }
+  .cs-spec__item { padding-left: 0 !important; padding-right: 12px; border-left: 0 !important; border-top: 0 !important; }
+  .cs-spec__item:nth-child(2n) { padding-left: 16px !important; border-left: 1px solid var(--hair) !important; }
+  .cs-spec__item:nth-child(n + 3) { border-top: 1px solid var(--hair) !important; }
+  .cs-steps, .cs-steps--2 { grid-template-columns: 1fr; }
+  .cs-step, .cs-steps--2 .cs-step:nth-child(2n) { min-height: 0; border-left: 0; padding-left: 0; padding-right: 0; }
+  .cs-step__title { padding-top: 24px; }
+  .cs-more__grid, .cs-cta__grid { grid-template-columns: 1fr; }
+  .cs-more__head { align-items: flex-end; }
 }
 </style>

@@ -8,6 +8,7 @@ gsap.registerPlugin(ScrollTrigger)
 export const ui = reactive({
   leadOpen: false,
   leadSource: '',
+  leadKind: 'lead', // 'lead' — заявка на проект, 'job' — анкета кандидата
   menuOpen: false,
   curtain: false, // показывается «смена листа» при переходе
   curtainLabel: '',
@@ -16,10 +17,13 @@ export const ui = reactive({
   heroSeen: false, // видео на главной уже проявлялось в этом визите
 })
 
-export function openLead(source = '') {
+export function openLead(source = '', kind = 'lead') {
   ui.leadSource = source
+  ui.leadKind = kind
   ui.leadOpen = true
 }
+// анкета кандидата — то же окно, другая форма
+export const openJob = (source = '') => openLead(source, 'job')
 export function closeLead() {
   ui.leadOpen = false
 }
@@ -27,9 +31,9 @@ export function closeLead() {
 let lenis = null
 export function initLenis() {
   if (lenis || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return lenis
-  // плавный, неторопливый скролл: меньше пикселей за один шаг колеса/тачпада и дольше «докатывается»
-  // (lerp — доля пути за кадр: чем меньше, тем мягче; при заданном lerp duration на колесо не влияет)
-  lenis = new Lenis({ lerp: 0.07, wheelMultiplier: 0.7, touchMultiplier: 1, smoothWheel: true, duration: 1.4 })
+  // плавный скролл без ощущения задержки: страница сразу идёт за колесом/тачпадом и быстро докатывается
+  // (lerp — доля пути за кадр: чем больше, тем отзывчивее; при заданном lerp duration на колесо не влияет)
+  lenis = new Lenis({ lerp: 0.14, wheelMultiplier: 1, touchMultiplier: 1, smoothWheel: true })
   lenis.on('scroll', ScrollTrigger.update)
   gsap.ticker.add((t) => lenis.raf(t * 1000))
   gsap.ticker.lagSmoothing(0)

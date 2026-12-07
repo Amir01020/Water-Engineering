@@ -1,7 +1,7 @@
 <template>
   <div class="home">
     <!-- путеводная линия через всю страницу (как на behaveglobal.com) -->
-    <GuideLine :build="homeGuide" anchor=".nums" :intro="textOn" :hero-dark="heroState === 'video'" />
+    <GuideLine :build="homeGuide" anchor=".about" :intro="textOn" :hero-dark="heroState === 'video'" />
     <!-- ============ HERO (как harkcap: заголовок внизу экрана, описание ниже — при прокрутке) ============ -->
     <section class="hero" :class="{ 'is-video': heroState === 'video' }">
       <div class="hero__bg">
@@ -33,18 +33,13 @@
       <div class="container about">
         <h2 class="h2 about__title" v-reveal>{{ $t('home.about') }}</h2>
         <div class="about__text" v-reveal>
-          <p class="lead">{{ $t('home.about.lead') }}</p>
+          <p class="lead">{{ $t('home.about.lead') }} <span class="about__soft">{{ $t('home.about.lead2') }}</span></p>
           <router-link to="/about" class="link-line">{{ $t('home.about.more') }}</router-link>
         </div>
       </div>
+      <!-- цифры — тот же блок, что на странице «О компании»: шкала заполняется по мере прокрутки -->
       <div class="container">
-        <!-- сетка прорисовывается, только когда её коснулась линия, — из точки касания -->
-        <ul class="nums">
-          <li v-for="(s, i) in stats" :key="s.key" class="nums__item" v-reveal :style="{ transitionDelay: `${i * 90}ms` }">
-            <strong class="nums__val"><CountUp :value="s.value" :suffix="$t(s.unit)" /></strong>
-            <span class="nums__label">{{ $t(s.key) }}</span>
-          </li>
-        </ul>
+        <StatsBar class="about__stats" />
       </div>
     </section>
 
@@ -80,10 +75,9 @@ import HomeProjects from '@/components/home/HomeProjects.vue'
 import HomeWhy from '@/components/home/HomeWhy.vue'
 import HomeTeam from '@/components/home/HomeTeam.vue'
 import PartnersSection from '@/components/PartnersSection.vue'
-import CountUp from '@/components/CountUp.vue'
+import StatsBar from '@/components/StatsBar.vue'
 import PostCard from '@/components/PostCard.vue'
 import { posts } from '@/data/blog'
-import { stats } from '@/data/site'
 import { ref, nextTick } from 'vue'
 import { ui } from '@/composables/ui'
 
@@ -136,7 +130,7 @@ const onHeroState = (v) => {
 .hero__cross--bl, .hero__cross--br { top: calc(100svh - 22px); }
 .hero__title {
   position: absolute; left: var(--gutter); top: calc(100svh - clamp(32px, 4vw, 56px)); transform: translateY(-100%);
-  font-size: clamp(36px, 4.6vw, 60px); font-weight: 400; line-height: 1.05; letter-spacing: -0.03em; /* 60px на десктопе */
+  font-size: clamp(40px, 4.9vw, 70px); font-weight: 400; line-height: 1.05; letter-spacing: -0.03em; /* 70px на десктопе */
 }
 .hero__title .split-line > span { transform: translateY(105%); transition: transform 1.1s var(--ease-out); }
 .hero__title .split-line:nth-child(2) > span { transition-delay: 0.12s; }
@@ -149,23 +143,8 @@ const onHeroState = (v) => {
 .is-on .hero__title .split-line > span { transform: none; }
 .is-on .hero__text { opacity: 1; }
 
-/* ---------- Цифры: крупно, без карточек ---------- */
-.nums { position: relative; list-style: none; margin: clamp(48px, 5vw, 80px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.nums__item { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 28px 24px 8px; }
-.nums__item:first-child { padding-left: 0; }
-/* линии сетки. Пока линия не коснулась (.ln-wait), их нет; после касания (.is-drawn) верхняя расходится
-   из точки касания (--ox), разделители опускаются, когда до них дошла верхняя (--d) */
-.nums::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line-strong);
-  transform-origin: var(--ox, 50%) 50%; transition: transform 1.1s var(--ease); }
-.nums.ln-wait::before { transform: scaleX(0); }
-.nums.ln-wait.is-drawn::before { transform: scaleX(1); }
-.nums__item::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--line);
-  transform-origin: 50% 0; transition: transform 0.7s var(--ease); }
-.nums.ln-wait .nums__item::before { transform: scaleY(0); }
-.nums.ln-wait.is-drawn .nums__item::before { transform: scaleY(1); transition-delay: var(--d, 0s); }
-.nums__item:first-child::before { display: none; }
-.nums__val { font-size: clamp(30px, 2.8vw, 46px); font-weight: 300; letter-spacing: -0.05em; line-height: 1; white-space: nowrap; }
-.nums__label { font-size: 15px; color: var(--ink-2); max-width: 22ch; }
+/* ---------- Цифры ---------- */
+.about__stats { margin-top: clamp(56px, 6vw, 112px); }
 
 /* ---------- Общая шапка секции ---------- */
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: clamp(28px, 3vw, 44px); }
@@ -176,7 +155,9 @@ const onHeroState = (v) => {
 /* ---------- About ---------- */
 .about { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(32px, 5vw, 80px); }
 .about__title { max-width: 14ch; }
-.about__text .lead { font-size: clamp(22px, 2.2vw, 32px); line-height: 1.3; letter-spacing: -0.02em; color: var(--ink); }
+.about__text .lead { font-size: clamp(22px, 2.2vw, 32px); line-height: 1.3; letter-spacing: -0.02em; color: var(--deep-2); }
+/* вторая часть подводки — тот же цвет #1A2B4C с прозрачностью 60% */
+.about__soft { color: rgba(26, 43, 76, 0.6); }
 .about__text { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
 
 /* ---------- Services ---------- */
@@ -211,10 +192,6 @@ const onHeroState = (v) => {
 @media (max-width: 1000px) {
   .svc, .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .nums__item:nth-child(3) { padding-left: 0; }
-  .nums__item:nth-child(3)::before { display: none; }
-  .nums__item:nth-child(n + 3) { border-top: 1px solid var(--line); }
 }
 @media (max-width: 760px) {
   .about { grid-template-columns: 1fr; }
@@ -222,7 +199,6 @@ const onHeroState = (v) => {
   .hero__title { top: auto; bottom: 150px; transform: none; }
   .hero__text { left: var(--gutter); right: var(--gutter); top: auto; bottom: 32px; }
   .hero__paper { background: linear-gradient(180deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.9) 62%, rgba(255,255,255,.95) 100%); }
-  .nums__val { font-size: 30px; }
   .svc, .grid3 { grid-template-columns: 1fr; }
 }
 </style>

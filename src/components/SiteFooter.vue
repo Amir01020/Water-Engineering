@@ -1,7 +1,7 @@
 <template>
   <footer class="site-ftr">
     <!-- Заявка по макету «08 CTA»: слева предложение обсудить проект, справа фото и карточка вакансий -->
-    <section class="cta dark">
+    <section v-if="cta" class="cta dark">
       <div class="cta__l">
         <h2 class="cta__title" v-reveal>{{ $t('cta.title1') }}<br />{{ $t('cta.title2') }}</h2>
         <p class="cta__text" v-reveal>{{ $t('cta.text') }}</p>
@@ -23,10 +23,10 @@
           </div>
           <div class="job__row job__row--foot">
             <span class="job__count">{{ openings }}</span>
-            <router-link to="/career" class="job__btn">
+            <button type="button" class="job__btn" @click="openJob('Футер — анкета кандидата')">
               {{ $t('cta.job.btn') }}
               <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 9h15M10 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
-            </router-link>
+            </button>
           </div>
         </div>
       </div>
@@ -56,6 +56,7 @@
             <p>{{ site.legalName }}<br />{{ $t('ftr.license') }}</p>
             <router-link to="/privacy" class="ftr__u">{{ $t('ftr.privacy') }}</router-link>
             <router-link to="/offer" class="ftr__u">{{ $t('ftr.offer') }}</router-link>
+            <button type="button" class="ftr__u" @click="openCookieSettings">{{ $t('ck.settings') }}</button>
           </div>
           <div class="ftr__soc">
             <a v-for="s in site.socials" :key="s.name" :href="s.href" target="_blank" rel="noopener" class="ftr__u">{{ s.name }}</a>
@@ -89,26 +90,19 @@
 import { computed } from 'vue'
 import LogoMark from './LogoMark.vue'
 import { nav, site } from '@/data/site'
-import { vacancies } from '@/data/vacancies'
+import { openingsLabel } from '@/data/vacancies'
 import { i18n } from '@/i18n'
-import { openLead } from '@/composables/ui'
+import { openLead, openJob } from '@/composables/ui'
+import { openCookieSettings } from '@/composables/consent'
 
+// cta: блок заявки «08 CTA» над подвалом (на странице проектов у неё свои карточки)
+defineProps({ cta: { type: Boolean, default: true } })
 const year = new Date().getFullYear()
 // порядок разделов — как в макете
 const order = ['/services', '/about', '/projects', '/blog', '/career', '/contacts']
 const links = order.map((to) => nav.find((n) => n.to === to)).filter(Boolean)
 
-// «4 открытые вакансии» — число берётся из списка вакансий
-const openings = computed(() => {
-  const n = vacancies.length
-  if (i18n.locale === 'en') return `${n} open position${n === 1 ? '' : 's'}`
-  if (i18n.locale === 'uz') return `${n} ta ochiq vakansiya`
-  const m10 = n % 10
-  const m100 = n % 100
-  const word = m10 === 1 && m100 !== 11 ? 'открытая вакансия'
-    : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'открытые вакансии' : 'открытых вакансий'
-  return `${n} ${word}`
-})
+const openings = computed(() => openingsLabel(i18n.locale))
 </script>
 
 <style scoped>
@@ -174,16 +168,17 @@ const openings = computed(() => {
 .ftr__u:hover::after { transform: scaleX(0.3); }
 .ftr__soc { display: flex; gap: clamp(20px, 1.7vw, 32px); align-items: flex-start; }
 
-.ftr__bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: clamp(48px, 3.8vw, 72px) 0 clamp(20px, 1.4vw, 26px); font-size: clamp(14px, 1vw, 19px); color: rgba(255, 255, 255, 0.62); }
+/* нижняя строка — компактная: текст 16px, логотип студии 30px (макс. 40) */
+.ftr__bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: clamp(28px, 2.2vw, 40px) 0 clamp(16px, 1.1vw, 20px); font-size: 16px; line-height: 1.4; color: rgba(255, 255, 255, 0.62); }
 /* «Разработано в» — размеры и анимация как на profuborka.uz */
-.ftr__dev { display: flex; align-items: center; gap: 12px; border-radius: 8px; font-size: 17px; letter-spacing: -0.02em; color: rgba(255, 255, 255, 0.55); cursor: default; outline: none; }
+.ftr__dev { display: flex; align-items: center; gap: 10px; border-radius: 8px; font-size: 16px; letter-spacing: -0.01em; color: rgba(255, 255, 255, 0.55); cursor: default; outline: none; }
 .ftr__dev:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
 .ftr__dev-text, .ftr__dev-icon { display: grid; overflow: hidden; }
 .ftr__dev-text { height: 1.2em; line-height: 1.2; }
-.ftr__dev-icon { width: 36px; height: 36px; }
+.ftr__dev-icon { width: 30px; height: 30px; }
 .ftr__dev-text > *, .ftr__dev-icon > * { grid-area: 1 / 1; transition: transform 0.2s ease-out; }
-.ftr__km { width: 31px; height: 34px; place-self: center; background: rgba(255, 255, 255, 0.6); -webkit-mask: url('/images/brand/kelyanmedia.png') center / contain no-repeat; mask: url('/images/brand/kelyanmedia.png') center / contain no-repeat; }
-.ftr__dev-icon svg { width: 28px; height: 28px; place-self: center; color: #ff9db6; transform: translateY(150%); }
+.ftr__km { width: 26px; height: 29px; place-self: center; background: rgba(255, 255, 255, 0.6); -webkit-mask: url('/images/brand/kelyanmedia.png') center / contain no-repeat; mask: url('/images/brand/kelyanmedia.png') center / contain no-repeat; }
+.ftr__dev-icon svg { width: 22px; height: 22px; place-self: center; color: #ff9db6; transform: translateY(150%); }
 .ftr__dev-text > :last-child { transform: translateY(100%); }
 .ftr__dev:is(:hover, :focus, :active) .ftr__dev-text > :first-child { transform: translateY(-100%); }
 .ftr__dev:is(:hover, :focus, :active) .ftr__km { transform: translateY(-120%); }

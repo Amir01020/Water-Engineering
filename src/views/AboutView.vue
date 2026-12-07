@@ -42,14 +42,7 @@
         </div>
 
         <!-- шкала над цифрами: синяя заливка бежит слева направо по мере прокрутки -->
-        <ul ref="st" class="ab-stats">
-          <li v-for="(s, i) in stats" :key="s.key" class="ab-stats__item" :style="{ '--f': part(stP, i, stats.length) }">
-            <strong class="ab-stats__val">
-              <CountUp :value="s.value" /><span v-if="s.unit" class="ab-stats__unit" :class="{ 'is-word': s.word }">{{ s.word ? $t(s.unit) : s.unit }}</span>
-            </strong>
-            <span class="ab-stats__label">{{ $t(s.key) }}</span>
-          </li>
-        </ul>
+        <StatsBar class="ab-stats" />
       </div>
     </section>
 
@@ -177,22 +170,14 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import GuideLine from '@/components/GuideLine.vue'
 import PartnersSection from '@/components/PartnersSection.vue'
-import CountUp from '@/components/CountUp.vue'
+import StatsBar from '@/components/StatsBar.vue'
 import AdvIcon from '@/components/about/AdvIcon.vue'
 import { aboutGuide } from '@/components/about/aboutGuide'
 import { site } from '@/data/site'
 import { team } from '@/data/team'
-import { services } from '@/data/services'
 
 const pad = (n) => String(n).padStart(2, '0')
 const topPics = ['/images/about/office.jpg', '/images/about/plant.jpg', '/images/about/trench.jpg']
-
-const stats = [
-  { value: 10, unit: '+', key: 'ab.st.years' },
-  { value: services.length, key: 'ab.st.dirs' }, // направления = услуги сайта
-  { value: 33, unit: 'ab.u.km', word: true, key: 'ab.st.km' },
-  { value: 300, unit: 'ab.u.k', word: true, key: 'ab.st.people' },
-]
 
 const card = ref(1)
 
@@ -227,9 +212,7 @@ const years = [
   { year: 2025, photo: '/images/about/tl-2025.jpg', ratio: '344 / 339' },
 ]
 const tl = ref(null)
-const st = ref(null)
 const tlP = ref(0) // заполнение ленты лет, 0…1
-const stP = ref(0) // заполнение шкалы над цифрами, 0…1
 // доля i-го участка шкалы из n при общем заполнении p
 const part = (p, i, n) => Math.min(1, Math.max(0, p * n - i))
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -246,7 +229,6 @@ const onScroll = () => {
   cancelAnimationFrame(raf)
   raf = requestAnimationFrame(() => {
     tlP.value = progress(tl.value?.querySelector('.ab-tl__mark'))
-    stP.value = progress(st.value)
   })
 }
 
@@ -297,15 +279,7 @@ onBeforeUnmount(() => {
 .ab-who__cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5.2vw, 100px); margin-top: clamp(28px, 2.7vw, 52px); }
 .ab-who__cols p { font-size: clamp(15px, 1vw, 19px); line-height: 1.63; color: var(--grey); }
 
-.ab-stats { list-style: none; margin: clamp(56px, 7vw, 134px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2.1vw, 40px); }
-.ab-stats__item { position: relative; display: flex; flex-direction: column; gap: clamp(8px, 0.6vw, 12px); padding-top: clamp(22px, 1.8vw, 34px); }
-/* верхняя линия каждой цифры: серая подложка и синяя заливка (--f — доля, зависит от прокрутки) */
-.ab-stats__item::before, .ab-stats__item::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--hair); }
-.ab-stats__item::after { height: 2px; top: -0.5px; background: var(--blue); transform: scaleX(var(--f, 0)); transform-origin: 0 50%; transition: transform 0.15s linear; }
-.ab-stats__val { font-size: clamp(36px, 3.4vw, 64px); font-weight: 400; letter-spacing: -0.03em; line-height: 1; color: var(--deep-2); white-space: nowrap; }
-.ab-stats__unit { color: var(--blue); }
-.ab-stats__unit.is-word { margin-left: 0.22em; font-size: 0.45em; font-weight: 500; letter-spacing: 0; }
-.ab-stats__label { white-space: pre-line; font-size: clamp(14px, 0.9vw, 17px); line-height: 1.47; color: var(--grey); }
+.ab-stats { margin-top: clamp(56px, 7vw, 134px); }
 
 /* ---------- Шапка секции: заголовок слева, пояснение справа ---------- */
 .ab-head { display: flex; justify-content: space-between; align-items: center; gap: 32px; margin-bottom: clamp(36px, 3.7vw, 70px); }
@@ -405,7 +379,6 @@ onBeforeUnmount(() => {
   .ab-top__pic:first-child { grid-column: 1 / -1; }
   .ab-top__pic { height: clamp(220px, 42vw, 420px); }
   .ab-who__grid { grid-template-columns: 1fr; row-gap: 28px; }
-  .ab-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
   .ab-adv__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ab-head { flex-direction: column; align-items: flex-start; gap: 16px; }
   .ab-path__head { grid-template-columns: 1fr; gap: 24px; }

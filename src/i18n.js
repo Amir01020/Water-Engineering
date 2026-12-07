@@ -59,10 +59,16 @@ const dict = {
     en: 'We design water supply and sewerage — from the first survey to commissioning.',
   },
   'home.about': { ru: 'О компании', uz: 'Kompaniya haqida', en: 'About us' },
+  // подводка в два тона: вторая часть светлее (по макету)
   'home.about.lead': {
-    ru: 'Проектируем водопровод, канализацию и очистные сооружения для городов Узбекистана — и ведём объект от первого замера до запуска.',
-    uz: 'O‘zbekiston shaharlari uchun suv quvuri, kanalizatsiya va tozalash inshootlarini loyihalaymiz — obyektni birinchi o‘lchovdan ishga tushguncha olib boramiz.',
-    en: 'We design water supply, sewerage and treatment plants for the cities of Uzbekistan — and stay with each project from the first survey to start-up.',
+    ru: 'Проектируем водопровод, канализацию и очистные сооружения для городов',
+    uz: 'O‘zbekiston shaharlari uchun suv quvuri, kanalizatsiya va tozalash inshootlarini loyihalaymiz',
+    en: 'We design water supply, sewerage and treatment plants for the cities',
+  },
+  'home.about.lead2': {
+    ru: 'Узбекистана — и ведём объект от первого замера до запуска.',
+    uz: '— obyektni birinchi o‘lchovdan ishga tushguncha olib boramiz.',
+    en: 'of Uzbekistan — and stay with each project from the first survey to start-up.',
   },
   'home.about.more': { ru: 'Подробнее о компании', uz: 'Batafsil', en: 'More about us' },
   'home.services': { ru: 'Наши услуги', uz: 'Xizmatlarimiz', en: 'Our services' },
@@ -91,8 +97,8 @@ const dict = {
     en: 'We survey the site, work out the budget, design the system and supervise construction — no need to hire a separate contractor for each stage.',
   },
   'h.prj.all': { ru: 'Все проекты', uz: 'Barcha loyihalar', en: 'All projects' },
-  'h.why.title': { ru: 'Почему выбирают', uz: 'Nega bizni', en: 'Why clients choose' },
-  'h.why.accent': { ru: 'нас.', uz: 'tanlashadi.', en: 'us.' },
+  'h.why.title': { ru: 'Почему', uz: 'Nega', en: 'Why' },
+  'h.why.accent': { ru: 'мы', uz: 'biz', en: 'us' },
   'h.why.text': {
     ru: 'Пять причин, почему с нами проще — от первой схемы до запуска объекта.',
     uz: 'Biz bilan ishlash nega osonroq: birinchi sxemadan obyekt ishga tushguncha besh sabab.',
@@ -117,17 +123,10 @@ const dict = {
   },
 
   // цифры
-  'unit.plus': { ru: '+', uz: '+', en: '+' },
-  'unit.k': { ru: ' тыс.', uz: ' ming', en: 'K' },
-  'unit.km': { ru: '+ км', uz: '+ km', en: '+ km' },
-  'unit.m3k': { ru: ' тыс. м³', uz: ' ming m³', en: 'K m³' },
-  'stat.years': { ru: 'лет проектируем водные системы', uz: 'yil suv tizimlarini loyihalaymiz', en: 'years designing water systems' },
-  'stat.people': { ru: 'жителей получат чистую воду', uz: 'aholi toza suv oladi', en: 'residents will get clean water' },
-  'stat.km': { ru: 'сетей водопровода и канализации', uz: 'suv va kanalizatsiya tarmoqlari', en: 'of water and sewer networks' },
-  'stat.m3': { ru: 'в сутки — мощность очистных', uz: 'sutkada — tozalash quvvati', en: 'per day of treatment capacity' },
 
   // заявка и подвал
-  'hdr.cta': { ru: 'Связаться', uz: 'Bog‘lanish', en: 'Contact' },
+  'hdr.cta': { ru: 'Пригласить на тендер', uz: 'Tenderga taklif qilish', en: 'Invite to tender' },
+  'hdr.call': { ru: 'Позвонить', uz: 'Qo‘ng‘iroq qilish', en: 'Call' },
   'cta.title1': { ru: 'Давайте обсудим', uz: 'Keling, loyihangizni', en: 'Let’s discuss' },
   'cta.title2': { ru: 'ваш проект.', uz: 'muhokama qilamiz.', en: 'your project.' },
   'cta.text': {
@@ -167,12 +166,27 @@ const dict = {
   },
 
   // заголовки страниц
-  'page.projects': { ru: 'Наши проекты', uz: 'Loyihalarimiz', en: 'Our projects' },
-  'page.projects.text': {
-    ru: 'Водопроводы, канализация и очистные сооружения по всему Узбекистану.',
-    uz: 'O‘zbekiston bo‘ylab suv quvurlari, kanalizatsiya va tozalash inshootlari.',
-    en: 'Water mains, sewerage and treatment plants across Uzbekistan.',
-  },
+  // страница проектов (макет «Проекты»)
+  'prj.crumbs': { ru: 'Навигация', uz: 'Navigatsiya', en: 'Breadcrumbs' },
+  'prj.f.region': { ru: 'Регион', uz: 'Hudud', en: 'Region' },
+  'prj.f.dir': { ru: 'Направление', uz: 'Yo‘nalish', en: 'Field' },
+  'prj.f.fund': { ru: 'Финансирование', uz: 'Moliyalashtirish', en: 'Funding' },
+  'prj.f.works': { ru: 'Работы', uz: 'Ishlar', en: 'Scope' },
+  'prj.all.region': { ru: 'Все регионы', uz: 'Barcha hududlar', en: 'All regions' },
+  'prj.all.dir': { ru: 'Все направления', uz: 'Barcha yo‘nalishlar', en: 'All fields' },
+  'prj.all.fund': { ru: 'Любое финансирование', uz: 'Har qanday moliyalashtirish', en: 'Any funding' },
+  'prj.search': { ru: 'Поиск по названию', uz: 'Nomi bo‘yicha qidirish', en: 'Search by name' },
+  'prj.more': { ru: 'Подробнее', uz: 'Batafsil', en: 'Details' },
+  'prj.empty': { ru: 'По выбранным фильтрам проектов нет.', uz: 'Tanlangan filtrlar bo‘yicha loyihalar yo‘q.', en: 'No projects match these filters.' },
+  'prj.reset': { ru: 'Сбросить фильтры', uz: 'Filtrlarni tozalash', en: 'Reset filters' },
+  'prj.more.btn': { ru: 'Показать ещё', uz: 'Yana ko‘rsatish', en: 'Show more' },
+  'prj.shown': { ru: 'Показано {n} из {m}', uz: '{m} tadan {n} tasi ko‘rsatildi', en: 'Showing {n} of {m}' },
+  'prj.cta1.title': { ru: 'Планируете проект?', uz: 'Loyiha rejalashtiryapsizmi?', en: 'Planning a project?' },
+  'prj.cta1.text': { ru: 'Расскажите о задаче, подготовим предложение по каждому этапу.', uz: 'Vazifa haqida aytib bering — har bir bosqich bo‘yicha taklif tayyorlaymiz.', en: 'Tell us about the task and we will prepare a proposal for every stage.' },
+  'prj.cta1.link': { ru: 'Оставить заявку', uz: 'Ariza qoldirish', en: 'Send a request' },
+  'prj.cta2.title': { ru: 'Хотите участвовать в проектах?', uz: 'Loyihalarda ishtirok etmoqchimisiz?', en: 'Want to work on our projects?' },
+  'prj.cta2.text': { ru: 'Ищем проектировщиков, гидравликов и инженеров надзора.', uz: 'Loyihachilar, gidravliklar va nazorat muhandislarini izlaymiz.', en: 'We are looking for designers, hydraulic and supervision engineers.' },
+  'prj.cta2.link': { ru: 'Вакансии', uz: 'Vakansiyalar', en: 'Vacancies' },
   'page.services': { ru: 'Наши услуги', uz: 'Xizmatlarimiz', en: 'Our services' },
   'page.services.text': { ru: 'От первого замера до запуска объекта.', uz: 'Birinchi o‘lchovdan ishga tushirishgacha.', en: 'From the first survey to commissioning.' },
   'page.why': { ru: 'Почему нам доверяют', uz: 'Nega bizga ishonishadi', en: 'Why clients trust us' },
@@ -299,6 +313,42 @@ const dict = {
   'ab.lic.reg': { ru: 'Регистрация', uz: 'Ro‘yxatdan o‘tish', en: 'Registration' },
   'ab.lic.no': { ru: 'Лицензия', uz: 'Litsenziya', en: 'Licence' },
   'ab.lic.by': { ru: 'Выдана', uz: 'Bergan organ', en: 'Issued by' },
+  // согласие на cookie
+  'ck.title': { ru: 'Файлы cookie', uz: 'Cookie fayllari', en: 'Cookies' },
+  'ck.text': {
+    ru: 'Мы используем cookie, чтобы сайт работал, а с вашего согласия — чтобы собирать обезличенную статистику и улучшать сайт. Необязательные cookie можно отклонить или выбрать в настройках.',
+    uz: 'Sayt ishlashi uchun cookie fayllaridan foydalanamiz, roziligingiz bilan esa anonim statistika to‘plab, saytni yaxshilaymiz. Majburiy bo‘lmagan cookie’larni rad etishingiz yoki sozlamalarda tanlashingiz mumkin.',
+    en: 'We use cookies to make the site work and, with your consent, to collect anonymous statistics and improve it. You can reject optional cookies or choose them in the settings.',
+  },
+  'ck.accept': { ru: 'Принять все', uz: 'Barchasini qabul qilish', en: 'Accept all' },
+  'ck.reject': { ru: 'Только необходимые', uz: 'Faqat zarurlari', en: 'Necessary only' },
+  'ck.settings': { ru: 'Настройки cookie', uz: 'Cookie sozlamalari', en: 'Cookie settings' },
+  'ck.closeBanner': { ru: 'Закрыть — оставить только необходимые cookie', uz: 'Yopish — faqat zarur cookie’lar', en: 'Close — keep necessary cookies only' },
+  'ck.intro': {
+    ru: 'Выберите, какие cookie разрешить. Изменить выбор можно в любой момент по ссылке «Настройки cookie» внизу страницы.',
+    uz: 'Qaysi cookie’larga ruxsat berishni tanlang. Tanlovni istalgan vaqtda sahifa pastidagi «Cookie sozlamalari» havolasi orqali o‘zgartirish mumkin.',
+    en: 'Choose which cookies to allow. You can change your choice at any time via “Cookie settings” at the bottom of the page.',
+  },
+  'ck.always': { ru: 'Всегда включены', uz: 'Doim yoqilgan', en: 'Always on' },
+  'ck.save': { ru: 'Сохранить выбор', uz: 'Tanlovni saqlash', en: 'Save choice' },
+  'ck.necessary': { ru: 'Необходимые', uz: 'Zarur', en: 'Necessary' },
+  'ck.necessary.text': {
+    ru: 'Нужны, чтобы сайт работал: язык, выбор по cookie, отправка форм. Отключить их нельзя.',
+    uz: 'Sayt ishlashi uchun kerak: til, cookie tanlovi, shakllarni yuborish. Ularni o‘chirib bo‘lmaydi.',
+    en: 'Required for the site to work: language, your cookie choice, sending forms. They cannot be turned off.',
+  },
+  'ck.analytics': { ru: 'Аналитические', uz: 'Analitik', en: 'Analytics' },
+  'ck.analytics.text': {
+    ru: 'Обезличенная статистика: какие страницы открывают и откуда приходят. Помогают нам улучшать сайт.',
+    uz: 'Anonim statistika: qaysi sahifalar ochiladi va tashrif qayerdan keladi. Saytni yaxshilashga yordam beradi.',
+    en: 'Anonymous statistics: which pages are opened and where visitors come from. They help us improve the site.',
+  },
+  'ck.marketing': { ru: 'Маркетинговые', uz: 'Marketing', en: 'Marketing' },
+  'ck.marketing.text': {
+    ru: 'Нужны для показа рекламы и оценки рекламных кампаний на других сайтах.',
+    uz: 'Boshqa saytlarda reklama ko‘rsatish va reklama kampaniyalarini baholash uchun kerak.',
+    en: 'Used to show ads and measure advertising campaigns on other sites.',
+  },
 }
 
 export function t(key) {

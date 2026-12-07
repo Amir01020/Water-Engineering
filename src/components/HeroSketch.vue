@@ -1,7 +1,8 @@
 <template>
   <!-- Чертёж виден сразу, затем «оживает» в видео с объекта. Один раз за визит. -->
   <div class="hs" :class="{ 'is-video': showVideo }" :style="{ '--reveal': `${reveal}ms` }">
-    <canvas v-if="!seen" ref="canvas" class="hs__canvas" aria-hidden="true" />
+    <!-- рисунок той же сцены, что в видео (карандаш на белом) -->
+    <img v-if="!seen" ref="sketch" class="hs__sketch" :src="SKETCH" alt="" aria-hidden="true" />
     <video
       ref="video"
       class="hs__video"
@@ -29,34 +30,18 @@ const emit = defineEmits(['state', 'revealed'])
 
 // видео уже показывали в этом визите — чертёж больше не показываем
 const seen = ui.heroSeen
-const canvas = ref(null)
+const SKETCH = '/images/hero/sketch.webp'
+const sketch = ref(null)
 const video = ref(null)
 const showVideo = ref(seen)
 watch(showVideo, (v) => emit('state', v ? 'video' : 'drawing'))
-const INK = [28, 42, 52] // #1C2A34
 
 const timers = []
 const wait = (ms) => new Promise((r) => timers.push(setTimeout(r, ms)))
 
-// чертёж рисуем сразу целиком: белые линии маски → линии цвета туши
+// отсчёт до видео начинается, когда рисунок уже загрузился и виден
 async function drawSketch() {
-  const im = new Image()
-  im.src = '/images/hero/sketch-ink.png'
-  await im.decode()
-  const c = canvas.value
-  if (!c) return
-  c.width = im.naturalWidth
-  c.height = im.naturalHeight
-  const ctx = c.getContext('2d', { willReadFrequently: true })
-  ctx.drawImage(im, 0, 0)
-  const img = ctx.getImageData(0, 0, c.width, c.height)
-  const d = img.data
-  for (let p = 0; p < d.length; p += 4) {
-    const v = d[p]
-    d[p] = INK[0]; d[p + 1] = INK[1]; d[p + 2] = INK[2]
-    d[p + 3] = v < 18 ? 0 : v
-  }
-  ctx.putImageData(img, 0, 0)
+  await sketch.value?.decode().catch(() => {})
 }
 
 // запускаем видео заранее (оно ещё скрыто), чтобы при проявлении оно уже шло
@@ -102,8 +87,8 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 
 <style scoped>
 .hs { position: absolute; inset: 0; overflow: hidden; background: var(--white); }
-.hs__canvas, .hs__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hs__canvas { object-position: 50% 60%; }
+.hs__sketch, .hs__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hs__sketch { object-position: 50% 60%; }
 .hs__video { clip-path: inset(0 100% 0 0); transition: clip-path var(--reveal) var(--ease); }
 .is-video .hs__video { clip-path: inset(0 0 0 0); }
 </style>

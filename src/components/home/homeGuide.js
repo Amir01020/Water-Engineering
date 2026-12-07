@@ -1,12 +1,9 @@
-import { slideMax, slideOf } from './projectsSlide'
-
 // Отрезки путеводной линии на главной — по макету «Главная.svg» и отметкам заказчика:
 // рядом с текстом отрезок идёт от верха первой строки до низа последней.
 export function homeGuide({ root, q, box, text, px, vline, beside, lo, X0, narrow, R, page, headerH }) {
-  const nums = q('.nums')
   const title = q('.hero__title')
   const hero = q('.hero')
-  if (!nums || !title || !hero) return {}
+  if (!title || !hero) return {}
   const lines = []
   const zones = []
   const T = box(title)
@@ -16,7 +13,7 @@ export function homeGuide({ root, q, box, text, px, vline, beside, lo, X0, narro
 
   // 1. Первый экран: вдоль заголовка вниз, через низ экрана — до заголовка «О компании»
   const aboutTitle = q('.about__title')
-  lines.push({ pts: vline(X0, T.y, aboutTitle ? box(aboutTitle).b + 8 : box(nums).y), hero: true, gated: true, introLen: T.h })
+  lines.push({ pts: vline(X0, T.y, aboutTitle ? box(aboutTitle).b + 8 : box(hero).b), hero: true, gated: true, introLen: T.h })
 
   // 2. «О компании»: в промежутке между колонками — от верха текста до черты под «Подробнее о компании»
   const lead = q('.about__text .lead')
@@ -25,9 +22,6 @@ export function homeGuide({ root, q, box, text, px, vline, beside, lo, X0, narro
     const more = q('.about__text .link-line')
     lines.push({ pts: vline(beside(lead, 31), L.y, more ? box(more).b : L.b) })
   }
-  // сетка цифр прорисовывается слева направо, когда до неё дошла прокрутка
-  ;[...nums.children].forEach((li, i) => li.style.setProperty('--d', `${(i * 0.18).toFixed(2)}s`))
-  const triggers = [{ el: nums, y: box(nums).y, ox: '0%' }]
 
   // 3. Услуги: рядом с подзаголовком, ровно по высоте текста
   const hsLead = q('.hs-lead')
@@ -36,36 +30,60 @@ export function homeGuide({ root, q, box, text, px, vline, beside, lo, X0, narro
     lines.push({ pts: vline(beside(hsLead, 24), L.y, L.b) })
   }
 
-  // 4. Проекты: от линии под заголовком вниз по промежутку между большим фото и маленькими — до второго ряда.
-  //    Там поворачивает влево по верхнему краю маленьких проектов и спускается вплотную к их левому краю
-  //    до низа карточки. Маленькие при прокрутке съезжают вниз — эта часть линии едет вместе с ними (follow)
+  // 4. Проекты: от линии под заголовком прямо вниз по промежутку между карточками — без поворотов,
+  //    до низа последнего ряда. Если промежутки рядов немного смещены, берём общую для них полосу
+  //    (на узком экране — по левому полю)
   const hpHead = q('.hp-head')
-  const rows = root.querySelectorAll('.hp-row')
-  const row = rows[0]
-  if (hpHead && row) {
+  const rows = [...root.querySelectorAll('.hp-row')]
+  if (hpHead && rows.length) {
     const H = box(hpHead)
-    const big = q('.pt--big .pt__media', row)
-    const smalls = q('.hp-smalls', row)
-    let x = X0
-    if (!narrow && big && smalls) {
+    // промежуток между карточками ряда: [правый край левой, левый край правой]
+    const gap = (row) => {
+      const big = q('.pt--big', row)
+      const small = q('.pt:not(.pt--big)', row)
+      if (!big || !small) return null
       const B = box(big)
-      const S = box(smalls)
-      x = px(S.x > B.r ? (B.r + S.x) / 2 : (S.r + B.x) / 2)
+      const S = box(small)
+      if (Math.abs(B.y - S.y) > 2) return null // не в один ряд
+      const cards = [...row.children].map(box).sort((a, b) => a.x - b.x)
+      // ищем промежуток, у которого с одной стороны большой проект
+      for (let i = 1; i < cards.length; i++) {
+        const l = cards[i - 1]
+        const r = cards[i]
+        if (l.el === big || r.el === big) return [l.r, r.x]
+      }
+      return null
+    }
+    let x = X0
+    if (!narrow) {
+      let lo2 = -Infinity
+      let hi2 = Infinity
+      for (const row of rows) {
+        const g = gap(row)
+        if (!g) { lo2 = Infinity; break }
+        lo2 = Math.max(lo2, g[0])
+        hi2 = Math.min(hi2, g[1])
+      }
+      if (lo2 < hi2) x = px((lo2 + hi2) / 2)
+      else { const g = gap(rows[0]); if (g) x = px((g[0] + g[1]) / 2) }
     }
     const target = { el: hpHead, ox: `${(((x - H.x) / H.w) * 100).toFixed(2)}%`, at: 'start' }
-    const row2 = rows[1]
-    const sm = row2 && q('.hp-smalls', row2)
-    if (!row2) lines.push({ pts: vline(x, H.b - 1, box(row).b), target })
-    else if (narrow || !sm || box(sm).x > box(row2).x + 1) lines.push({ pts: vline(x, H.b - 1, box(row2).y), target })
-    else {
-      const top = box(row2).y - 1 // вплотную над фото (без сдвига)
-      const left = box(sm).x - 1 // вплотную к левому краю
-      lines.push({
-        pts: [[x, Math.round(H.b - 1)], [x, top], [left, top], [left, top + 1 + sm.offsetHeight]],
-        follow: { from: 1, dy: () => slideOf(row2), max: slideMax(row2) },
-        target,
-      })
-    }
+    lines.push({ pts: vline(x, H.b - 1, box(rows[rows.length - 1]).b), target })
+  }
+
+  // 4а. «Почему мы»: как у «О компании» — по левому полю вдоль заголовка прямо вниз до уровня верхней линии
+  //     сетки. Когда линия дотронулась, сетка прорисовывается от левого края. Рядом с подводкой справа —
+  //     отрезок по высоте текста, как у подзаголовка «Услуг»
+  const hwTitle = q('.hw-title')
+  const hwGrid = q('.hw-grid')
+  if (hwTitle && hwGrid) {
+    const Tt = text(hwTitle)
+    lines.push({ pts: vline(X0, Tt.y, box(hwGrid).y), target: { el: hwGrid, ox: '0%' } })
+  }
+  const hwLead = q('.hw-lead')
+  if (hwLead && !narrow) {
+    const L = text(hwLead)
+    lines.push({ pts: vline(beside(hwLead, 24), L.y, L.b) })
   }
 
   // 5. Команда: из нижней части фото (белая) вниз, рядом с правым текстом (синяя) — до его последней строки
@@ -94,5 +112,5 @@ export function homeGuide({ root, q, box, text, px, vline, beside, lo, X0, narro
     lines.push({ pts: vline(px(box(btn).x - 14), box(blog).y, box(btn).b) })
   }
 
-  return { lines, zones, triggers, heroBottom: box(hero).b }
+  return { lines, zones, heroBottom: box(hero).b }
 }
